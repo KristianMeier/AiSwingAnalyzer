@@ -1,0 +1,12 @@
+{
+  "name": "ai-swing-analyzer",
+  "private": true,
+  "description": "AI Swing Analyzer: Angular web app, FastAPI backend and Expo iPhone app, with shared measurement code.",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test:core": "npm --workspace @ai-swing/swing-core test",
+    "golden": "npm --workspace @ai-swing/swing-core run golden"
+  }
+}

@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.angular/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.vercel/
+coverage/
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# Expo
+mobile/.expo/
+mobile/ios/
+mobile/android/
+
+.DS_Store
+*.log

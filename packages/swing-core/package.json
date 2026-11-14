@@ -1,0 +1,21 @@
+{
+  "name": "@ai-swing/swing-core",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The swing measurement code shared by the web app and the iPhone app: key frames, the six checks, the score and the frame sampling plan. Dependency-free TypeScript.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "golden": "tsx scripts/write-golden.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "tsx": "^4.20.0",
+    "typescript": "~5.9.0",
+    "vitest": "^3.2.0"
+  }
+}
