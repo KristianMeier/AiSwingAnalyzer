@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     # Session pooler (port 5432): used only to run migrations from your machine.
     database_url_migrations: str | None = None
     anthropic_api_key: str | None = None
+    # Signs login tokens. Long and random; changing it logs everyone out.
+    jwt_secret: str | None = None
 
 
 @lru_cache

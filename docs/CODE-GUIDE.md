@@ -48,7 +48,7 @@ packages/swing-core/   The swing measurements in TypeScript, used by the web app
 | What | Command | Where |
 | --- | --- | --- |
 | Measurement tests (TypeScript) | `npm run test:core` | repository root |
-| Backend tests | `uv run pytest` | `backend/` |
+| Backend tests (starts its own temporary database) | `uv run pytest` | `backend/` |
 | Backend on your machine | `uv run fastapi dev app/main.py` | `backend/` |
 | Rewrite the shared test data after changing swing-core | `npm run golden` | repository root |
 

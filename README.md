@@ -43,7 +43,8 @@ Setup of Supabase, Vercel, GitHub and EAS: [docs/SETUP.md](docs/SETUP.md). How a
 - [x] Folder structure, shared measurement code with golden test data, backend skeleton
 - [x] Python port of the measurements (`backend/app/swing_core`), identical to the TypeScript on the golden data; CI runs both
 - [x] Backend: database tables and the first migration (run on Supabase)
-- [ ] Backend: login, analyses, Claude, chat, payments, logs
+- [x] Backend: sign-up, login (tokens), account, rate limiting
+- [ ] Backend: analyses (upload links), Claude, chat, payments, logs, delete account
 - [ ] Web app (Angular)
 - [ ] iPhone app moved in and pointed at the new backend
 - [ ] Switch-over from the original SwingAnalyzer

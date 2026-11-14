@@ -3,7 +3,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import health
+from app.api import account, auth, health
+from app.api.errors import install_error_handlers
 from app.config import get_settings
 
 settings = get_settings()
@@ -18,4 +19,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+install_error_handlers(app)
+
+# Each file in app/api/ is one area of the API.
 app.include_router(health.router)
+app.include_router(auth.router)
+app.include_router(account.router)
