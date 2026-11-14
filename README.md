@@ -36,7 +36,7 @@ uv run pytest
 uv run fastapi dev app/main.py   # http://localhost:8000/api/health
 ```
 
-Setup of Supabase, Vercel, GitHub and EAS: [docs/SETUP.md](docs/SETUP.md).
+Setup of Supabase, Vercel, GitHub and EAS: [docs/SETUP.md](docs/SETUP.md). How an analysis flows through the code: [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md). How the code is written, and a glossary: [docs/CODE-GUIDE.md](docs/CODE-GUIDE.md).
 
 ## Status
 
