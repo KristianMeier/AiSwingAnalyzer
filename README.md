@@ -10,7 +10,7 @@ until this one does everything it does.
 | --- | --- | --- | --- |
 | [`backend/`](backend) | API: accounts, analyses, Claude, chat, payments, logs | Python, FastAPI | Vercel (Python function) |
 | [`webapp/`](webapp) | The website | Angular | Vercel (static) |
-| [`mobile/`](mobile) | The iPhone app | Expo / React Native | EAS -> TestFlight / App Store |
+| [`mobile/`](mobile) | The iPhone app | Expo / React Native | EAS → TestFlight / App Store |
 | [`packages/swing-core/`](packages/swing-core) | The measurement code (key frames, six checks, score) used by the web app and the iPhone app | TypeScript, no dependencies | (a library) |
 | [`docs/`](docs) | Setup and architecture | | |
 | [`assets/`](assets) | Tour-pro drawings, logo, a sample clip | | |
@@ -25,8 +25,9 @@ TypeScript code produces; the backend tests require the Python port to produce e
 ## Run it
 
 ```bash
-npm install                      # swing-core (and later the web app)
-npm run test:core                # swing-core tests
+npm install && npm run test:core                  # swing-core and its tests
+cd webapp && npm install && npm start             # the website on http://localhost:4200
+cd mobile && npm install && npx expo start        # the iPhone app in Expo Go
 ```
 
 ```bash
@@ -40,11 +41,8 @@ Setup of Supabase, Vercel, GitHub and EAS: [docs/SETUP.md](docs/SETUP.md). How a
 
 ## Status
 
-- [x] Folder structure, shared measurement code with golden test data, backend skeleton
-- [x] Python port of the measurements (`backend/app/swing_core`), identical to the TypeScript on the golden data; CI runs both
-- [x] Backend: database tables and the first migration (run on Supabase)
-- [x] Backend: sign-up, login (tokens), account, rate limiting
-- [x] Backend: analyses (upload links, measuring, Claude), chat, payments (Stripe, RevenueCat), logs, delete account
-- [ ] Web app (Angular)
-- [ ] iPhone app moved in and pointed at the new backend
-- [ ] Switch-over from the original SwingAnalyzer
+- [x] Shared measurement code (TypeScript) and its Python copy, proven identical on the golden data
+- [x] Backend (FastAPI): database, login, analyses, Claude, chat, payments (Stripe, RevenueCat), logs, delete account
+- [x] Web app (Angular), tested end to end against the new Supabase
+- [x] iPhone app moved in, using swing-core and the new address; TestFlight builds from expo.dev (EAS Workflows)
+- [ ] Online: Claude key, the two Vercel projects, payment webhooks, then switch-over ([docs/SETUP.md](docs/SETUP.md))

@@ -1,7 +1,7 @@
 # How it works: one swing analysis, step by step
 
 This follows one analysis from the moment a golfer picks a video until they read the result, and names the file that
-does each step. Files marked *(to do)* are planned but not written yet.
+does each step.
 
 ```
  Phone or browser                         Backend (Vercel)                     Supabase / Claude
@@ -25,7 +25,7 @@ does each step. Files marked *(to do)* are planned but not written yet.
 
 **1. Pick a video.** The video is checked: at most 3 seconds, otherwise the message "Videos can be at most 3 seconds
 long". The video itself never leaves the device; only still images are sent later.
-*Web: `webapp/…/upload` (to do). iPhone: `mobile/src/app/(tabs)/index.tsx`.*
+*Web: `webapp/src/app/pages/home/uploader.ts` → `webapp/src/app/analyse/run-analysis.ts`. iPhone: `mobile/src/lib/analyse.ts`.*
 
 **2. Take still images.** Up to 30 images: 20 spread evenly over the clip, then the rest where the swing is fastest
 (top to impact), so impact is not missed. The times come from `baseTimes` and `downswingTimes`.
@@ -44,7 +44,7 @@ cannot be used before any credit is spent: filmed from the front, or the body no
 
 **6. Check login and credits, hand out upload links.** The backend checks who is calling (the login token), whether
 they have a credit or their free analysis, takes the credit, and returns one **signed upload link** per image.
-*`backend/app/api/analyses.py` → `backend/app/services/analyses.py` (to do)*
+*`backend/app/api/analyses.py` → `backend/app/services/analyses.py`*
 
 **7. Upload.** The device uploads each image straight to Supabase Storage with its link. The images do not pass
 through the backend, because Vercel cannot receive large uploads.
@@ -52,14 +52,15 @@ through the backend, because Vercel cannot receive large uploads.
 **8–10. Check and measure again.** The device says it is done and sends the landmarks. The backend checks that the
 images exist, are real JPEGs and not too big, then runs the measurements again in Python, so the numbers the user
 sees are the server's own, not whatever a device sent.
-*`backend/app/swing_core/metrics.py` (done) — tested to give exactly the same numbers as the TypeScript.*
+*`backend/app/services/complete.py` and `backend/app/swing_core/metrics.py` — tested to give exactly the same numbers as the TypeScript.*
 
 **11. Ask Claude.** The backend sends Claude pairs of images (tour pro and golfer, per position) and both sets of
 numbers. Claude writes a summary, the issues with drills, and a comment per position. Claude never calculates the
 numbers; the code does.
-*`backend/app/services/claude.py` (to do)*
+*`backend/app/services/claude.py`, with the instructions in `backend/app/services/prompts.py`*
 
-**12. Save.** Result, numbers and landmarks are saved in the database.
+**12. Save.** Result, numbers and landmarks are saved in the database. If only the Claude step failed, the numbers are
+kept and the result page offers "Retry AI analysis" without another credit.
 
 ## Back on the device
 
@@ -68,11 +69,14 @@ images side by side, and the issues.
 
 **14–15. Chat.** Questions to the AI coach go to the backend, which sends the analysis along as context, streams
 Claude's answer back word by word, and spends 1 credit per message.
+*`backend/app/services/chat.py`, `webapp/src/app/pages/analysis/chat.ts`*
 
 ## Payments (separate flow)
 
-- **Website:** "Buy Premium" → Stripe's payment page → Stripe calls our backend (a **webhook**) → +10 credits.
+- **Website:** "Buy 10 credits" → Stripe's payment page → Stripe calls our backend (a **webhook**) → +10 credits.
+  *`backend/app/services/payments.py`*
 - **iPhone app:** "Buy 10 credits" → Apple's payment sheet → RevenueCat → webhook to our backend → +10 credits.
+  *`backend/app/services/revenuecat.py`*
 
 Credits are only ever added by the backend, after the payment provider confirms the payment.
 

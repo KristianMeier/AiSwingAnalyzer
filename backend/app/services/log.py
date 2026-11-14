@@ -1,6 +1,6 @@
 """The diagnostic log (table app_events): what went wrong, and how long each step took.
 
-`npm run logs`-style reading is done with scripts/logs.py. No images, video or secrets are ever logged.
+Read it with `uv run python scripts/logs.py` (see that file). No images, video or secrets are ever logged.
 Logging never raises: a failing log must not break the request it describes.
 """
 
