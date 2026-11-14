@@ -3,7 +3,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import account, auth, health
+from app.api import account, analyses, auth, client_log, health, payments
 from app.api.errors import install_error_handlers
 from app.config import get_settings
 
@@ -25,3 +25,6 @@ install_error_handlers(app)
 app.include_router(health.router)
 app.include_router(auth.router)
 app.include_router(account.router)
+app.include_router(analyses.router)
+app.include_router(payments.router)
+app.include_router(client_log.router)
