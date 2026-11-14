@@ -14,6 +14,8 @@ class Settings(BaseSettings):
 
     # Filled in as the parts are built (see .env.example).
     database_url: str | None = None
+    # Session pooler (port 5432): used only to run migrations from your machine.
+    database_url_migrations: str | None = None
     anthropic_api_key: str | None = None
 
 
