@@ -41,6 +41,7 @@ Setup of Supabase, Vercel, GitHub and EAS: [docs/SETUP.md](docs/SETUP.md).
 ## Status
 
 - [x] Folder structure, shared measurement code with golden test data, backend skeleton
+- [x] Python port of the measurements (`backend/app/swing_core`), identical to the TypeScript on the golden data; CI runs both
 - [ ] Backend: database and migrations, login, analyses, Claude, chat, payments, logs
 - [ ] Web app (Angular)
 - [ ] iPhone app moved in and pointed at the new backend
