@@ -12,7 +12,7 @@ projects. The original app and website keep running untouched.
 
 ## 2. Supabase (new project)
 
-1. supabase.com → **New project**: name `ai-swing-analyzer`, region **North EU (Stockholm), eu-north-1**. Generate a
+1. supabase.com → **New project**: name `ai-swing-analyzer`, region **West EU (London), eu-west-2** (the project was created there). Generate a
    strong database password and save it in your password manager.
 2. **Project Settings → Data API**: turn the Data API **off** (the backend talks to Postgres directly). Keep
    automatic RLS on.
@@ -38,7 +38,7 @@ Do this after the first push to GitHub.
 3. **Environment Variables**: the values from `backend/.env` (mark secrets as Sensitive). `APP_URL` and
    `CORS_ORIGINS` get the web app's address once it exists.
 4. Deploy. Check `https://ai-swing-analyzer-api.vercel.app/api/health` → `{"status":"ok",…}`.
-5. Settings → Functions → region is set by `backend/vercel.json` to Stockholm (`arn1`), next to the database.
+5. Settings → Functions → region is set by `backend/vercel.json` to London (`lhr1`), next to the database.
 
 **Web app** (when `webapp/` is built)
 
