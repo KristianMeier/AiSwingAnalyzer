@@ -1,0 +1,31 @@
+<header class="header">
+  <nav class="nav">
+    <a routerLink="/" class="brand">
+      <img src="logo.png" alt="" width="30" height="30" />
+      AI Swing Analyzer
+    </a>
+    @if (auth.user(); as user) {
+      <a routerLink="/">Analyse</a>
+      <a routerLink="/analyses">My analyses</a>
+      <a routerLink="/account">Account</a>
+      <span class="spacer"></span>
+      <span class="credits num" title="1 credit = 1 full analysis or 1 chat message">{{ user.credits }} credits</span>
+      <button class="link-button" type="button" (click)="logOut()">Log out</button>
+    } @else {
+      <span class="spacer"></span>
+      <a routerLink="/login">Log in</a>
+      <a routerLink="/register" class="btn btn-primary">Create account</a>
+    }
+  </nav>
+</header>
+
+<main>
+  <router-outlet />
+</main>
+
+<footer class="footer">
+  Feedback is guidance, not a replacement for a golf coach. Your video never leaves your device; only up to 30 still
+  images are uploaded.
+  <a routerLink="/privacy">Privacy policy</a> ·
+  <a routerLink="/support">Support</a>
+</footer>

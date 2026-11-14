@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SwingAnalyzer pose worker</title>
+<!--
+  Pose detection for the mobile app. The app loads this page in a hidden WebView,
+  sends one JPEG frame at a time and gets the 33 MediaPipe landmarks back, so the
+  phone measures the swing with exactly the same model as the website.
+
+  App -> page:  {"type":"detect","id":"3","jpeg":"<base64>"}
+  Page -> app:  {"type":"ready","delegate":"GPU"|"CPU"}
+                {"type":"result","id":"3","landmarks":[{x,y,z,visibility}…] | null}
+                {"type":"error","id":"3"?,"message":"…"}
+  Frames are processed on the phone and never sent anywhere from this page.
+-->
+</head>
+<body>
+<script type="module">
+  import { FilesetResolver, PoseLandmarker } from "/mediapipe/vision_bundle.mjs";
+
+  const send = (msg) => {
+    const text = JSON.stringify(msg);
+    if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(text);
+    else window.parent?.postMessage(text, "*"); // for testing in a normal browser
+  };
+
+  let landmarker;
+  let queue = Promise.resolve();
+
+  async function create(delegate) {
+    const vision = await FilesetResolver.forVisionTasks("/mediapipe/wasm");
+    return PoseLandmarker.createFromOptions(vision, {
+      baseOptions: { modelAssetPath: "/mediapipe/models/pose_landmarker_full.task", delegate },
+      runningMode: "IMAGE",
+      numPoses: 1,
+    });
+  }
+
+  async function init() {
+    let delegate = "GPU";
+    try {
+      landmarker = await create("GPU");
+    } catch {
+      delegate = "CPU";
+      landmarker = await create("CPU");
+    }
+    send({ type: "ready", delegate });
+  }
+
+  async function detect(id, jpeg) {
+    const img = new Image();
+    img.src = `data:image/jpeg;base64,${jpeg}`;
+    await img.decode();
+    const res = landmarker.detect(img);
+    const first = res.landmarks[0];
+    const landmarks = first && first.length >= 33 ? first.map((p) => ({ x: p.x, y: p.y, z: p.z, visibility: p.visibility ?? 0 })) : null;
+    send({ type: "result", id, landmarks });
+  }
+
+  function onMessage(event) {
+    let msg;
+    try {
+      msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+    } catch {
+      return;
+    }
+    if (!msg || msg.type !== "detect" || typeof msg.jpeg !== "string") return;
+    // One frame at a time, in order.
+    queue = queue.then(() => detect(String(msg.id), msg.jpeg)).catch((err) => send({ type: "error", id: String(msg.id), message: String(err?.message ?? err) }));
+  }
+
+  // react-native-webview delivers messages on window (iOS) or document (Android).
+  window.addEventListener("message", onMessage);
+  document.addEventListener("message", onMessage);
+  window.__detect = (id, jpeg) => onMessage({ data: { type: "detect", id, jpeg } });
+
+  init().catch((err) => send({ type: "error", message: `Could not load the pose model: ${err?.message ?? err}` }));
+</script>
+</body>
+</html>

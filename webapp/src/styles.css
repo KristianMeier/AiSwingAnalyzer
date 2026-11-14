@@ -1,0 +1,286 @@
+/*
+ * "Night range": a floodlit driving range after dark, in the colours of the app icon.
+ * All colours are variables here, so the whole look can be changed in one place.
+ * Shared building blocks (.card, .btn, .input, .notice …) are defined below and used by every page.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* ground and surfaces */
+  --night: #08171c;
+  --pine: #0b2421;
+  --panel: #10272a;
+  --raised: #163334;
+  --line: #24453f;
+  --line-strong: #2f554e;
+
+  /* text, brightest first */
+  --text: #eef4f0;
+  --text-2: #c4d4cb;
+  --muted: #8aa398;
+  --faint: #6c8a80;
+
+  /* range lime: the one accent (buttons, "in range"); teal and flame only in graphics and the pro's numbers */
+  --lime: #a6e35a;
+  --lime-bright: #bdf07c;
+  --lime-dim: #17331f;
+  --on-lime: #0b1a10;
+  --teal: #43c6bf;
+  --flame: #f2a04a;
+  --red: #ff7a6b;
+  --red-dim: #3a1d20;
+  --amber: #f2a04a;
+  --amber-dim: #3d2e17;
+
+  --font: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --radius: 16px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background-color: var(--night);
+  /* floodlight from the top, faint yardage lines across the range, pine towards the bottom */
+  background-image:
+    radial-gradient(70rem 32rem at 18% -8rem, rgb(166 227 90 / 0.1), transparent 70%),
+    radial-gradient(50rem 26rem at 92% -6rem, rgb(67 198 191 / 0.08), transparent 70%),
+    repeating-linear-gradient(to bottom, transparent 0 139px, rgb(238 244 240 / 0.028) 139px 140px),
+    linear-gradient(to bottom, var(--night), var(--pine));
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--lime);
+}
+
+a:hover {
+  color: var(--lime-bright);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: rgb(166 227 90 / 0.35);
+}
+
+/* ---------- layout ---------- */
+
+.page {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.narrow {
+  max-width: 42rem;
+  margin: 0 auto;
+}
+
+.stack {
+  display: grid;
+  gap: 1rem;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* ---------- building blocks ---------- */
+
+.card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgb(16 39 42 / 0.85);
+  padding: 1.5rem;
+  backdrop-filter: blur(4px);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.6rem 1.25rem;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.btn-primary {
+  background: var(--lime);
+  color: var(--on-lime);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--lime-bright);
+  color: var(--on-lime);
+}
+
+.btn-secondary {
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--text-2);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--faint);
+  background: var(--raised);
+  color: var(--text);
+}
+
+.btn-danger {
+  background: #e5574a;
+  color: #fff;
+}
+
+.input {
+  width: 100%;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: rgb(8 23 28 / 0.6);
+  padding: 0.6rem 0.75rem;
+  font: inherit;
+  color: var(--text);
+}
+
+.input:focus {
+  border-color: var(--lime);
+  outline: none;
+}
+
+label.field {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.notice {
+  border-radius: 10px;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.9rem;
+}
+
+.notice-error {
+  background: var(--red-dim);
+  color: #ffb3a9;
+}
+
+.notice-ok {
+  background: var(--lime-dim);
+  color: var(--lime-bright);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 0.8rem;
+}
+
+/* measured values: the only place the monospace face is used */
+.num {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.1rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* ---------- the swing arc on the landing page draws itself once ---------- */
+
+@keyframes draw-arc {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.arc {
+  stroke-dasharray: 1;
+  animation: draw-arc 1.6s cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+
+.arc-dot {
+  animation: rise 0.5s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arc,
+  .arc-dot {
+    animation: none;
+  }
+}

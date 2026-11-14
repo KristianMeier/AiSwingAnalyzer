@@ -1,0 +1,35 @@
+@if (auth.user() || auth.token()) {
+  <div class="page narrow">
+    <app-uploader />
+  </div>
+} @else {
+  <div class="page">
+    <section class="hero">
+      <div>
+        <h1>See your swing next to a tour pro.</h1>
+        <p class="lead">
+          Film three seconds from behind. AI Swing Analyzer finds your body frame by frame, checks six posture points and
+          shows you, position by position, where you differ from a tour pro and what to practise.
+        </p>
+        <div class="row actions">
+          <a routerLink="/register" class="btn btn-primary big">Create free account</a>
+          <a routerLink="/login" class="btn btn-secondary big">Log in</a>
+        </div>
+        <p class="muted small">{{ startingCredits }} free credits when you sign up. Then {{ price }} for {{ perPurchase }} more.</p>
+      </div>
+      <app-swing-arc />
+    </section>
+
+    <section class="steps">
+      @for (step of steps; track step[0]; let i = $index) {
+        <div class="step">
+          <span class="num step-number">{{ i + 1 }}</span>
+          <div>
+            <h2>{{ step[0] }}</h2>
+            <p class="muted">{{ step[1] }}</p>
+          </div>
+        </div>
+      }
+    </section>
+  </div>
+}

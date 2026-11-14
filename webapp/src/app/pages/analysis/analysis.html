@@ -1,0 +1,126 @@
+<div class="page stack">
+  @if (error(); as message) {
+    <p class="notice notice-error" role="alert">{{ message }}</p>
+  }
+
+  @if (view(); as v) {
+    <header class="head">
+      <p class="muted small">
+        {{ v.kind === 'paid' ? 'Full analysis' : 'Free analysis' }} · {{ v.handedness }}-handed · {{ v.createdAt | date: 'medium' }}
+      </p>
+      <h1>Your swing</h1>
+    </header>
+
+    @if (v.status === 'failed') {
+      <section class="card stack">
+        <p class="notice notice-error">{{ v.error || 'The AI step failed.' }}</p>
+        <p class="muted small">Your measurements are saved. Trying again does not use another credit.</p>
+        <div><button class="btn btn-primary" type="button" [disabled]="retrying()" (click)="retry()">{{ retrying() ? 'Analysing…' : 'Retry AI analysis' }}</button></div>
+      </section>
+    }
+
+    <!-- The checks: the big number and the table -->
+    <div class="checks-grid">
+      <section class="card headline">
+        @if (v.checks; as c) {
+          <p class="big"><span>{{ c.inRange }}</span><span class="of"> / {{ c.measured }}</span></p>
+          <p>checks in range</p>
+          <p class="muted small">Score <span class="num">{{ v.score ?? '–' }}/100</span></p>
+        } @else {
+          <p class="muted">No measurements yet.</p>
+        }
+        <p class="muted small">{{ disclaimer }}</p>
+      </section>
+
+      <section class="card table-card">
+        <h2>Checks</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Check</th>
+              <th>You</th>
+              @if (v.proName) {
+                <th>Tour pro</th>
+              }
+              <th>Reference</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of measured(); track item.metric) {
+              <tr>
+                <td>{{ item.label }}</td>
+                <td class="num strong">{{ format(item.value, item.unit) }}</td>
+                @if (v.proName) {
+                  <td class="num pro">{{ format(v.proValues[item.metric], item.unit) }}</td>
+                }
+                <td class="num muted">{{ range(item) }}</td>
+                <td><span class="dot" [class]="status(item).tone"></span> <span class="small">{{ status(item).text }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p class="muted small">Filmed down the line. The tour pro is measured the same way. Percentages are of torso length.</p>
+      </section>
+    </div>
+
+    <!-- You next to the tour pro, position by position -->
+    @if (v.keyFrames.length) {
+      <section class="stack">
+        <h2>{{ v.proName ? 'You vs the tour pro' : 'Key frames' }}</h2>
+        @for (frame of v.keyFrames; track frame.idx) {
+          <article class="card stack">
+            <h3>{{ frame.label }}</h3>
+            <div class="pair">
+              @if (frame.proUrl) {
+                <figure>
+                  <figcaption class="muted small">Tour pro</figcaption>
+                  <img [src]="frame.proUrl" [alt]="'Tour pro, ' + frame.label" />
+                </figure>
+              }
+              <figure>
+                <figcaption class="muted small">You</figcaption>
+                <img [src]="frame.url" [alt]="'You, ' + frame.label" />
+              </figure>
+            </div>
+            @if (frame.comment) {
+              <p><strong>{{ frame.proUrl ? 'Differences between the tour pro and you' : 'Comment' }}:</strong> {{ frame.comment }}</p>
+            }
+          </article>
+        }
+      </section>
+    }
+
+    <!-- The AI's advice -->
+    @if (v.result; as result) {
+      <section class="card stack">
+        <h2>What the coach says</h2>
+        <p class="summary">{{ result.summary }}</p>
+        @for (issue of result.issues; track issue.title) {
+          <div class="issue stack">
+            <p class="row">
+              <span class="badge" [class]="severity(issue.severity).className">{{ severity(issue.severity).label }}</span>
+              <strong>{{ issue.title }}</strong>
+            </p>
+            <p class="muted">{{ issue.why }}</p>
+            @if (issue.drill) {
+              <p class="small"><strong>Drill:</strong> {{ issue.drill.name }} · <a [href]="issue.drill.youtube_url" target="_blank" rel="noopener">Find videos on YouTube</a></p>
+            }
+          </div>
+        }
+        <p class="muted small">This is guidance, not a replacement for a golf coach.</p>
+      </section>
+    }
+
+    <!-- The chat -->
+    @if (canChat()) {
+      <app-chat [analysisId]="v.id" [initialMessages]="v.messages" (creditsChanged)="onCreditsChanged()" />
+    } @else if (v.status === 'complete') {
+      <section class="card">
+        <p class="muted">Chat with the AI coach about this swing costs 1 credit per message. <a routerLink="/account">Get more credits</a>.</p>
+      </section>
+    }
+  } @else if (!error()) {
+    <p class="muted">Loading…</p>
+  }
+</div>

@@ -1,0 +1,87 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid rgb(36 69 63 / 0.7);
+  background: rgb(8 23 28 / 0.75);
+  backdrop-filter: blur(10px);
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 0.75rem 1rem;
+}
+
+.nav a {
+  color: var(--text-2);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.nav a:hover {
+  color: var(--lime);
+}
+
+.nav .brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--text);
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.brand img {
+  border-radius: 8px;
+}
+
+.nav .btn-primary {
+  color: var(--on-lime);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.credits {
+  border: 1px solid #23472b;
+  border-radius: 999px;
+  background: var(--lime-dim);
+  padding: 0.2rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--lime-bright);
+}
+
+.link-button {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.link-button:hover {
+  color: var(--text);
+}
+
+.footer {
+  max-width: 64rem;
+  margin: 0 auto;
+  border-top: 1px solid rgb(36 69 63 / 0.6);
+  padding: 1.5rem 1rem 2.5rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.footer a {
+  color: var(--muted);
+}
