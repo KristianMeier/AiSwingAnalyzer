@@ -4,8 +4,8 @@ The iPhone app. It talks to the web app's address (`EXPO_PUBLIC_API_URL`, defaul
 which serves `/mobile-pose.html` and the tour-pro images and forwards `/api` to the backend. It measures swings with
 the same code as the website: `../packages/swing-core`, imported as `@ai-swing/swing-core`.
 
-This is the same app as in the original SwingAnalyzer (same bundle ID `ai.swinganalyzer.app`, same Expo project,
-same App Store Connect app), moved here. A new build from this folder replaces the one in TestFlight.
+Bundle ID `ai.swinganalyzer.app`, Expo project `swinganalyzer`, App Store Connect app 6834540800. A new build from this folder
+replaces the one in TestFlight.
 
 ## Run it on your iPhone (Expo Go, for development)
 

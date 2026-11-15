@@ -1,5 +1,5 @@
 """The tour-pro reference every swing is compared with: four drawings (address, top, impact, finish) and their
-measurements, in app/tour_pro/. Built from assets/ by the original project's script (see assets/).
+measurements, in app/tour_pro/. Drawn from the pictures in assets/.
 
 The web app serves the same images at /tour-pro/<name>.jpg for the result page; the backend reads them here to send
 them to Claude next to the golfer's images.

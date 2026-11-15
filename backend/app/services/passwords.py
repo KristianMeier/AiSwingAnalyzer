@@ -1,6 +1,6 @@
 """Passwords: only a bcrypt hash is stored, never the password itself.
 
-bcrypt is the same method the original SwingAnalyzer used, so passwords of moved-over accounts keep working.
+bcrypt is slow on purpose, which makes guessing passwords expensive.
 """
 
 import bcrypt

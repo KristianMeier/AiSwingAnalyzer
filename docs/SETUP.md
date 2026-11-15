@@ -1,18 +1,10 @@
 # Setup: GitHub, Supabase, Vercel, Claude, payments and the iPhone app
 
-Everything here is separate from the original SwingAnalyzer: new repository, new Supabase project, new Vercel
-projects. The original website and app keep running until you switch over (section 8).
+Accounts and projects the app runs on, and how each one is set up.
 
-| Step | Status |
-| --- | --- |
-| 1. GitHub repository `KristianMeier/AiSwingAnalyzer` | done |
-| 2. Supabase project, bucket, keys; tables created (migration 0001) | done |
-| 3. Claude API key | to do |
-| 4. Vercel: backend project | to do |
-| 5. Vercel: web app project | to do |
-| 6. Payments: Stripe and RevenueCat webhooks pointing to the new backend | to do (at switch-over) |
-| 7. iPhone app: EAS Workflows from GitHub | to do |
-| 8. Switch over from the original SwingAnalyzer | to do |
+Services used: GitHub, Supabase (database and image storage), Vercel (backend and web app), Anthropic (Claude), Stripe
+(web payments), RevenueCat and Apple (iPhone payments), Expo EAS (iPhone builds). Payments in detail: [PAYMENTS.md](PAYMENTS.md).
+App Store listing: [APP-STORE.md](APP-STORE.md).
 
 ## 1. GitHub
 
@@ -21,7 +13,7 @@ Vercel is connected, deploys the backend and the web app.
 
 ## 2. Supabase (project `ai-swing-analyzer`, region London, eu-west-2)
 
-Done: Data API off, private bucket `frames` (10 MB, `image/jpeg` and `application/pdf`), S3 access key, and the
+Done: Data API off, private bucket `frames` (10 MB, `image/jpeg`), S3 access key, and the
 tables (`cd backend && uv run alembic upgrade head`). The values are in `backend/.env` (not in git).
 
 Before going live, change the database password and the S3 key (both were shared in a chat): **Project Settings →
@@ -64,7 +56,7 @@ console.anthropic.com → **API keys → Create key**, named `ai-swing-analyzer`
    uses `packages/swing-core`). No environment variables are needed.
 3. Deploy, then open the address: create an account and analyse a swing.
 
-## 6. Payments (at switch-over, section 8)
+## 6. Payments
 
 - **Stripe** (website): Developers → Webhooks → add an endpoint `https://ai-swing-analyzer-api.vercel.app/api/stripe/webhook`
   for `checkout.session.completed`; put its signing secret in Vercel as `STRIPE_WEBHOOK_SECRET`, and the existing
@@ -80,19 +72,6 @@ console.anthropic.com → **API keys → Create key**, named `ai-swing-analyzer`
 2. Then, from any browser (also on the phone): expo.dev → the project → **Workflows** → **TestFlight** → Run. It
    builds the app and sends it to TestFlight (`mobile/.eas/workflows/testflight.yml`).
 
-The app is the same App Store app as before (same bundle ID and Expo project); a new build simply replaces the old.
-
-## 8. Switching over from the original SwingAnalyzer
-
-Do this when the new web app works on Vercel.
-
-1. **Move the data** (accounts, credits, analyses, purchases) from the old Supabase project to the new one. The tables
-   have the same names and columns, so a database copy works (Supabase → Database → Backups, or `pg_dump` of the
-   `public` schema data). The images in the old bucket can be copied with any S3 tool, or left behind (old analyses
-   then show without images).
-2. **Payments**: point Stripe and RevenueCat at the new backend (section 6).
-3. **iPhone app**: run the TestFlight workflow (section 7). The new build talks to the new web address.
-4. Keep the original project running until the new app build is approved, then archive it.
 
 ## Developing from your phone
 

@@ -52,7 +52,7 @@ export default function Record() {
     return (
       <SafeAreaView style={[styles.black, styles.center]}>
         <Text style={[text.body, { color: "#fff", textAlign: "center", marginBottom: 16 }]}>
-          SwingAnalyzer needs the camera to film your swing.
+          AI Swing Analyzer needs the camera to film your swing.
         </Text>
         <Button title="Allow camera" onPress={requestPermission} />
         <Pressable onPress={() => router.back()} style={{ padding: 16 }}>

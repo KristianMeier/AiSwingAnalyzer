@@ -3,8 +3,6 @@
 One class = one table. Each attribute is a column. The tables are created and changed by migrations in
 `backend/migrations/` — this file only describes them so the Python code can read and write rows.
 
-Table and column names are the same as in the original SwingAnalyzer, so its data can be copied over unchanged.
-
     users ─┬─< analyses ─┬─< frames          (one user has many analyses; one analysis has up to 30 frames)
            │             └─< chat_messages
            └─< purchases
@@ -86,7 +84,6 @@ class Analysis(Base):
     model: Mapped[str | None] = mapped_column(Text)  # which Claude model wrote the result
     error: Mapped[str | None] = mapped_column(Text)
     clip_name: Mapped[str | None] = mapped_column(Text)  # the video's file name (not the video)
-    report_key: Mapped[str | None] = mapped_column(Text)  # where the internal PDF report is stored
     created_at: Mapped[datetime] = _created_at()
 
     __table_args__ = (

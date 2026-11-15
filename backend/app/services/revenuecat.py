@@ -2,7 +2,7 @@
 
 The app logs in to RevenueCat with our own user id, so `app_user_id` in the webhook is the account to credit.
 Apple's transaction id is stored as the purchase's unique reference, so the same purchase never counts twice.
-Setup: docs/RevenueCatAppleSetup.md (in the original project).
+Setup: docs/PAYMENTS.md.
 """
 
 import hmac

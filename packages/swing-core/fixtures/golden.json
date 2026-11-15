@@ -6265,7 +6265,7 @@
     }
    ],
    "expected": {
-    "error": "This clip looks filmed from the front. SwingAnalyzer currently only works with down-the-line clips: film from behind you, looking down the target line, with your whole body in view."
+    "error": "This clip looks filmed from the front. AI Swing Analyzer currently only works with down-the-line clips: film from behind you, looking down the target line, with your whole body in view."
    }
   },
   {
@@ -9662,7 +9662,7 @@
     }
    ],
    "expected": {
-    "error": "This clip looks filmed from the front. SwingAnalyzer currently only works with down-the-line clips: film from behind you, looking down the target line, with your whole body in view."
+    "error": "This clip looks filmed from the front. AI Swing Analyzer currently only works with down-the-line clips: film from behind you, looking down the target line, with your whole body in view."
    }
   },
   {

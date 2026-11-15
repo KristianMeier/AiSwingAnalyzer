@@ -322,4 +322,4 @@ export function computeMetrics(frames: FramePose[], handedness: Handedness): Swi
 }
 
 export const DOWN_THE_LINE_ONLY_MESSAGE =
-  "This clip looks filmed from the front. SwingAnalyzer currently only works with down-the-line clips: film from behind you, looking down the target line, with your whole body in view.";
+  "This clip looks filmed from the front. AI Swing Analyzer currently only works with down-the-line clips: film from behind you, looking down the target line, with your whole body in view.";

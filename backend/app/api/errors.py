@@ -1,7 +1,6 @@
 """Errors in the shape the apps expect: {"error": "A message for the user."} with a fitting status code.
 
-FastAPI's own shape is {"detail": ...}; the original SwingAnalyzer API used {"error": ...}, and the iPhone app reads
-that, so we keep it.
+FastAPI's own shape is {"detail": ...}; the web app and the iPhone app read {"error": ...}, so that is what we send.
 """
 
 from fastapi import FastAPI, HTTPException, Request

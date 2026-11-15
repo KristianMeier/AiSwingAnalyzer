@@ -1,7 +1,6 @@
 """Sign up and log in. Both return a login token and the account.
 
-The iPhone app of the original SwingAnalyzer calls /api/mobile/register and /api/mobile/login; the same handlers
-answer there too, so the app can switch to this backend without changes.
+The iPhone app calls the /api/mobile/... addresses; the same handlers answer on /api/auth/... for the web app.
 """
 
 from fastapi import APIRouter, Depends

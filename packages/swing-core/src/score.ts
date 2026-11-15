@@ -76,7 +76,7 @@ export function calculateScore(
   return { score: Math.max(0, Math.min(100, score)), checks: { inRange, measured }, items };
 }
 
-/** Status label for a measured item, shared by the web page and the PDF. */
+/** Status label for a measured item, shared by the web page and the iPhone app. */
 export function statusLabel(item: ScoreItem): { text: string; tone: "good" | "close" | "bad" | "muted" } {
   if (item.penalty === null) return { text: "Not measurable", tone: "muted" };
   if (item.penalty === 0) return { text: "In range", tone: "good" };

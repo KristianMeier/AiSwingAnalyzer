@@ -39,7 +39,7 @@ export async function api<T>(path: string, options: { method?: string; body?: un
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
     });
   } catch {
-    throw new ApiError(0, "No connection to SwingAnalyzer. Check your internet connection.");
+    throw new ApiError(0, "No connection to AI Swing Analyzer. Check your internet connection.");
   }
   const text = await res.text();
   let data: unknown = null;

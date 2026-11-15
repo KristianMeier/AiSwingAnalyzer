@@ -3,8 +3,7 @@
 Film a golf swing from behind (down the line) and compare it, position by position, with a tour pro. The device
 finds the body in each frame, the backend measures six posture checks, and Claude explains what to work on.
 
-This is the rewrite of SwingAnalyzer with a clear split into three parts. The original project keeps running
-until this one does everything it does.
+It is split into three parts that share one measurement library.
 
 | Folder | What | Tech | Deployed to |
 | --- | --- | --- | --- |

@@ -20,7 +20,6 @@ measures it, Claude writes beginner-friendly advice. A portfolio project ("AI de
 - `packages/swing-core/` shared TypeScript measurement code; `backend/app/swing_core` is the Python port, proven identical by `fixtures/golden.json`. Change both together.
 - Addresses: web `https://ai-swing-analyzer.vercel.app`, backend `https://ai-swing-analyzer-api.vercel.app`.
 - Services: Supabase (London, own project: database + private bucket `frames`), Vercel, Stripe (test mode), RevenueCat (IAP `credits_10`), Anthropic (Haiku 5.5 free, Sonnet 5.5 paid/chat), Expo EAS, GitHub `KristianMeier/AiSwingAnalyzer` (private).
-- The ORIGINAL project is `C:\Users\kmia\Documents\Kristian\SwingAnalyzer` (Next.js, `swing-analyzer-ai.vercel.app`). It is being retired; do not edit it except `docs/AddTestInformation.txt`.
 
 ## CLIs available (Windows, Git Bash is the Bash tool; PowerShell also exists)
 - **git** and **gh** (GitHub CLI, logged in). In Bash run `export PATH="$PATH:/c/Program Files/GitHub CLI"` first. CI status: `gh run list`.
@@ -46,7 +45,7 @@ measures it, Claude writes beginner-friendly advice. A portfolio project ("AI de
 - Backend `maxDuration` is 120 s in `backend/vercel.json` (an analysis takes about 30 s). If Vercel refuses 120, use 60.
 
 ## State (15 Nov 2026)
-Done: backend, webapp (new result design, guest mode), mobile (dark theme, new result screen, guest, intro screen from `mobile/assets/splash.png`), Vercel deploys for backend and webapp (health OK), Stripe webhook points to the new site, RevenueCat webhook URL changed to `https://ai-swing-analyzer.vercel.app/api/revenuecat/webhook`, demo account `app-review@swinganalyzer.ai` created in the new database (password in `SwingAnalyzer/docs/AddTestInformation.txt`, not in git).
+Done: backend, webapp (new result design, guest mode), mobile (dark theme, new result screen, guest, intro screen from `mobile/assets/splash.png`), Vercel deploys for backend and webapp (health OK), Stripe webhook points to the new site, RevenueCat webhook URL changed to `https://ai-swing-analyzer.vercel.app/api/revenuecat/webhook`, demo account `app-review@swinganalyzer.ai` created in the new database (the owner has the password; it is not in git).
 
 Web Stripe purchase tested OK (10 credits). iOS build 4 (commit 7fbfed8, new backend and web addresses) was built and submitted to TestFlight on 15 Nov.
 

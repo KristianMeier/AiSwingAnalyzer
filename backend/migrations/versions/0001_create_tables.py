@@ -1,4 +1,4 @@
-"""Create all tables (the same as the original SwingAnalyzer, plus check constraints on the text columns).
+"""Create all tables, with check constraints on the text columns.
 
 Revision ID: 0001
 Revises: (first migration)

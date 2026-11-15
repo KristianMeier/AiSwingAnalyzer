@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "SwingAnalyzer",
+    "name": "AI Swing Analyzer",
     "slug": "swinganalyzer",
     "scheme": "swinganalyzer",
     "version": "1.0.0",
@@ -42,7 +42,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "SwingAnalyzer uses the camera to film your golf swing.",
+          "cameraPermission": "AI Swing Analyzer uses the camera to film your golf swing.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
@@ -50,7 +50,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "SwingAnalyzer reads the swing video you pick. The video stays on your phone; only still images are uploaded."
+          "photosPermission": "AI Swing Analyzer reads the swing video you pick. The video stays on your phone; only still images are uploaded."
         }
       ],
       "expo-font",

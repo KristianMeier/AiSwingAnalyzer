@@ -1,6 +1,6 @@
 """Analyses: start one, finish it, read it, list them, and chat about one.
 
-Same addresses and JSON as the original API, so the iPhone app works unchanged.
+The JSON API used by the web app and the iPhone app.
 """
 
 import re

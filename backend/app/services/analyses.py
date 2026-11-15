@@ -127,7 +127,7 @@ def get_owned_analysis(db: Session, user_id: uuid.UUID, analysis_id: uuid.UUID) 
 
 def keeps_all_analyses(db: Session, user_id: uuid.UUID) -> bool:
     """Accounts that have bought credits or used them keep every analysis; others see only their latest.
-    (The original app looked only at purchases, so new accounts with starting credits lost older analyses.)"""
+    """
     bought = db.scalar(select(exists().where(Purchase.user_id == user_id)))
     used_credits = db.scalar(select(exists().where(Analysis.user_id == user_id, Analysis.kind == "paid")))
     return bool(bought or used_credits)

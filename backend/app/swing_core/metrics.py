@@ -71,7 +71,7 @@ FACE_ON_RATIO = 0.45
 
 # Messages shown to the user when a clip cannot be measured.
 DOWN_THE_LINE_ONLY_MESSAGE = (
-    "This clip looks filmed from the front. SwingAnalyzer currently only works with down-the-line clips: "
+    "This clip looks filmed from the front. AI Swing Analyzer currently only works with down-the-line clips: "
     "film from behind you, looking down the target line, with your whole body in view."
 )
 NOT_VISIBLE_MESSAGE = "The golfer is not visible clearly enough. Film the whole body in good light."
