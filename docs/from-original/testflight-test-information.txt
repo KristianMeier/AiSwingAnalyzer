@@ -1,0 +1,57 @@
+TESTFLIGHT - TEST INFORMATION (copy each block into the matching field)
+App Store Connect -> AI Swing Analyzer -> TestFlight -> Test Information
+(Updated for the new app: web https://ai-swing-analyzer.vercel.app, backend https://ai-swing-analyzer-api.vercel.app)
+=====================================================================
+
+--- Beta App Information ---
+
+Feedback Email:
+kristiankassoemeier@gmail.com
+
+Beta App Description:
+AI Swing Analyzer measures your golf swing from a short video filmed from behind (down the line) and compares you with a tour pro at address, top, impact and finish. An AI coach gives simple advice on what to work on, a practice plan, and answers questions. You can try it without an account, and new accounts get 5 free credits.
+
+Marketing URL:
+https://ai-swing-analyzer.vercel.app
+
+Privacy Policy URL:
+https://ai-swing-analyzer.vercel.app/privacy
+
+
+--- Beta App Review Information ---
+
+First Name:
+Kristian
+
+Last Name:
+Meier
+
+Email:
+kristiankassoemeier@gmail.com
+
+Phone Number:
++4551925889
+
+Review Notes:
+You can sign in with the demo account below, or tap "Try it now, no account" on the login screen to try the app as a guest (1 free analysis). The demo account already contains a finished swing analysis and 20 credits: open the "My analyses" tab to see the result, the comparison with the tour pro and the AI coach chat. Filming a new swing requires a golf swing filmed from behind the golfer (down the line); clips filmed from the front are rejected with an explanation. Before the first analysis the app asks for permission to send still images to Anthropic's Claude AI. Credits can be bought on the Account tab (consumable in-app purchase, sandbox in TestFlight). Account deletion: Account tab -> Delete my account.
+
+
+--- Sign-in Required: ON ---
+
+User Name:
+app-review@swinganalyzer.ai
+
+Password:
+(demo password: see the user, not in git)
+
+
+
+--- What to Test (asked when the build is added to an external group) ---
+
+Tap "Try it now, no account" or log in, then film or pick a down-the-line golf swing (max 3 s) and check the result: score, biggest fix, tour-pro comparison with body lines, practice plan and the AI coach chat. Try buying 10 credits on the Account tab (test purchase, no charge).
+
+
+--- Before sending to external testers ---
+
+1. Log in with the demo account and check that the finished analysis is shown under "My analyses".
+2. Test a purchase yourself in TestFlight with a sandbox tester and check that the credits go up by 10.
