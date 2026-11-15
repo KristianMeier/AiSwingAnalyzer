@@ -32,7 +32,10 @@ measures it, Claude writes beginner-friendly advice. A portfolio project ("AI de
 - **Mobile**: `cd mobile && npx.cmd tsc --noEmit` (typecheck) and `npx.cmd expo export --platform ios --output-dir /tmp/exp` (bundle check). Install packages with `npx.cmd expo install <pkg>`. Cannot be run on a device from here.
 - **eas-cli** (`npx.cmd eas-cli@latest ...`, already logged in as `kristianmeier`): `workflow:run .eas/workflows/testflight.yml`, `workflow:list`, `workflow:view <id>`, `workflow:logs <id>`, `build:list`. The TestFlight workflow builds with profile `production` and submits to TestFlight. The Expo project is connected to GitHub with base directory `/mobile`.
 - **curl** for live checks, e.g. `curl https://ai-swing-analyzer.vercel.app/api/health`.
-- There is NO `python` on PATH (the Microsoft Store shim): run Python only through `uv run`. No Vercel, Supabase or Stripe CLI is installed; those are done by the user in their dashboards.
+- **vercel** CLI (logged in; projects linked in `backend/` and `webapp/`). On Windows PowerShell use `vercel.cmd` (script execution is disabled). Useful: `vercel.cmd ls`, `vercel.cmd logs --since 30m`, `vercel.cmd project ls`. `vercel link` writes a gitignored `.env.local`.
+- **stripe** CLI (winget install, logged in to the **sandbox** "Kristian Meier sandbox", never live). Not on PATH in an old shell; full path: `C:UserskmiaAppDataLocalMicrosoftWinGetPackagesStripe.StripeCli_Microsoft.Winget.Source_8wekyb3d8bbwestripe.exe`. Works: `products list`, `events list`. `stripe trigger checkout.session.completed` fails (Managed Payments); test purchases through the real site with card 4242 4242 4242 4242 instead.
+- EAS: `workflow:list`/`workflow:runs` flags differ, use `--help`; `build:list --platform ios --limit 3 --non-interactive` and `submit:list --platform ios --limit 2` work.
+- There is NO `python` on PATH (the Microsoft Store shim): run Python only through `uv run`. No Supabase CLI; the database goes through Alembic/SQLAlchemy.
 - Browser tools: the built-in browser pane can test the webapp on localhost; set viewport back to desktop afterwards.
 
 ## Pitfalls
@@ -45,8 +48,10 @@ measures it, Claude writes beginner-friendly advice. A portfolio project ("AI de
 ## State (15 Nov 2026)
 Done: backend, webapp (new result design, guest mode), mobile (dark theme, new result screen, guest, intro screen from `mobile/assets/splash.png`), Vercel deploys for backend and webapp (health OK), Stripe webhook points to the new site, RevenueCat webhook URL changed to `https://ai-swing-analyzer.vercel.app/api/revenuecat/webhook`, demo account `app-review@swinganalyzer.ai` created in the new database (password in `SwingAnalyzer/docs/AddTestInformation.txt`, not in git).
 
+Web Stripe purchase tested OK (10 credits). iOS build 4 (commit 7fbfed8, new backend and web addresses) was built and submitted to TestFlight on 15 Nov.
+
 Next, in order:
-1. Run the EAS TestFlight workflow (expo.dev Workflows -> Run workflow, or `workflow:run`); read the logs; fix if red.
+1. (done) EAS TestFlight workflow run.
 2. Test on the iPhone: guest, login, an analysis, sandbox purchase of 10 credits (check credits +10, which proves RevenueCat -> new backend).
 3. In App Store Connect: privacy/support URLs are updated; submit the new build for review.
 4. Retire the old Vercel and Supabase projects once the new build is approved.

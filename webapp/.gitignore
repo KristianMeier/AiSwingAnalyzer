@@ -3,3 +3,6 @@ dist/
 .angular/
 # copied/downloaded by scripts/setup-mediapipe.mjs
 public/mediapipe/
+
+.vercel
+.env*
