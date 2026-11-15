@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Text } from "react-native";
+import { router } from "expo-router";
 import type { PurchasesStoreProduct } from "react-native-purchases";
 import { api } from "~/lib/api";
 import { useAuth } from "~/lib/auth";
@@ -30,6 +31,16 @@ export function BuyCredits() {
     };
   }, [user?.id]);
 
+  // A guest has no account to put credits on: creating one comes first (and gives 4 more credits).
+  if (user?.isGuest) {
+    return (
+      <Card>
+        <Text style={text.h2}>Get more credits</Text>
+        <Text style={text.body}>Create a free account first. It keeps your analyses, gives you 4 more credits and lets you buy credits.</Text>
+        <Button title="Create account" onPress={() => router.push("/login")} />
+      </Card>
+    );
+  }
   if (!iapAvailable || !product) return null;
 
   async function buy() {

@@ -137,7 +137,13 @@ export default function Analyse() {
         {needsPremium && (
           <View style={styles.premium}>
             <Text style={text.body}>You have used your free analysis and have no credits left on your account.</Text>
-            {iapAvailable && <Button title="Get more credits" variant="secondary" onPress={() => router.push("/account")} />}
+            {(iapAvailable || user?.isGuest) && (
+              <Button
+                title={user?.isGuest ? "Create account" : "Get more credits"}
+                variant="secondary"
+                onPress={() => router.push(user?.isGuest ? "/login" : "/account")}
+              />
+            )}
           </View>
         )}
       </Card>

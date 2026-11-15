@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { Redirect } from "expo-router";
+import { Redirect, router } from "expo-router";
 import { Image } from "expo-image";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "~/lib/auth";
@@ -84,6 +84,7 @@ export default function Login() {
                 setError(null);
                 try {
                   await guest();
+                  router.replace("/");
                 } catch (err) {
                   setError((err as Error).message);
                 } finally {
