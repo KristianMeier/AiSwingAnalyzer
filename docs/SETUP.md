@@ -47,8 +47,8 @@ console.anthropic.com → **API keys → Create key**, named `ai-swing-analyzer`
    | `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET` | from `backend/.env` |
    | `JWT_SECRET` | from `backend/.env` |
    | `ANTHROPIC_API_KEY` | step 3 |
-   | `APP_URL` | `https://ai-swing-analyzer-skgu.vercel.app` |
-   | `CORS_ORIGINS` | `["https://ai-swing-analyzer-skgu.vercel.app"]` |
+   | `APP_URL` | `https://ai-swing-analyzer.vercel.app` |
+   | `CORS_ORIGINS` | `["https://ai-swing-analyzer.vercel.app"]` |
    | `PAYMENTS_PROVIDER` | `stripe` (or `mock` while testing: "Buy" then adds credits for free) |
    | `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET` | step 6 |
    | `REVENUECAT_WEBHOOK_AUTH` | step 6 |
@@ -59,7 +59,7 @@ console.anthropic.com → **API keys → Create key**, named `ai-swing-analyzer`
 ## 5. Vercel: the web app (project `ai-swing-analyzer`)
 
 1. **Add New → Project** → AiSwingAnalyzer again. **Project name: `ai-swing-analyzer`** (the iPhone app uses
-   `https://ai-swing-analyzer-skgu.vercel.app`; if the name is taken, change `mobile/src/lib/config.ts` and `mobile/eas.json`).
+   `https://ai-swing-analyzer.vercel.app`; if the name is taken, change `mobile/src/lib/config.ts` and `mobile/eas.json`).
 2. **Root Directory: `webapp`**, framework Angular. Leave "Include files outside the root directory" on (the web app
    uses `packages/swing-core`). No environment variables are needed.
 3. Deploy, then open the address: create an account and analyse a swing.

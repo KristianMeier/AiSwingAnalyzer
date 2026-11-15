@@ -1,6 +1,6 @@
 # mobile (Expo / React Native)
 
-The iPhone app. It talks to the web app's address (`EXPO_PUBLIC_API_URL`, default `https://ai-swing-analyzer-skgu.vercel.app`),
+The iPhone app. It talks to the web app's address (`EXPO_PUBLIC_API_URL`, default `https://ai-swing-analyzer.vercel.app`),
 which serves `/mobile-pose.html` and the tour-pro images and forwards `/api` to the backend. It measures swings with
 the same code as the website: `../packages/swing-core`, imported as `@ai-swing/swing-core`.
 
