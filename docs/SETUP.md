@@ -36,7 +36,7 @@ console.anthropic.com → **API keys → Create key**, named `ai-swing-analyzer`
 ## 4. Vercel: the backend (project `ai-swing-analyzer-api`)
 
 1. vercel.com → **Add New → Project** → import **AiSwingAnalyzer**.
-2. **Project name: `ai-swing-analyzer-api`** (the web app forwards `/api` to `https://ai-swing-analyzer-api.vercel.app`;
+2. **Project name: `ai-swing-analyzer-api`** (the web app forwards `/api` to `https://ai-swing-analyzer-api-mu.vercel.app`;
    if the name is taken, change the address in `webapp/vercel.json`).
 3. **Root Directory: `backend`**. Framework: FastAPI (detected).
 4. **Environment Variables** (Settings → Environment Variables), mark secrets as Sensitive:
@@ -47,30 +47,30 @@ console.anthropic.com → **API keys → Create key**, named `ai-swing-analyzer`
    | `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET` | from `backend/.env` |
    | `JWT_SECRET` | from `backend/.env` |
    | `ANTHROPIC_API_KEY` | step 3 |
-   | `APP_URL` | `https://ai-swing-analyzer.vercel.app` |
-   | `CORS_ORIGINS` | `["https://ai-swing-analyzer.vercel.app"]` |
+   | `APP_URL` | `https://ai-swing-analyzer-skgu.vercel.app` |
+   | `CORS_ORIGINS` | `["https://ai-swing-analyzer-skgu.vercel.app"]` |
    | `PAYMENTS_PROVIDER` | `stripe` (or `mock` while testing: "Buy" then adds credits for free) |
    | `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET` | step 6 |
    | `REVENUECAT_WEBHOOK_AUTH` | step 6 |
 
-5. Deploy. Check `https://ai-swing-analyzer-api.vercel.app/api/health` → `{"status":"ok",…}`. The function runs in
+5. Deploy. Check `https://ai-swing-analyzer-api-mu.vercel.app/api/health` → `{"status":"ok",…}`. The function runs in
    London (`lhr1`, set in `backend/vercel.json`), next to the database. Redeploy after every variable change.
 
 ## 5. Vercel: the web app (project `ai-swing-analyzer`)
 
 1. **Add New → Project** → AiSwingAnalyzer again. **Project name: `ai-swing-analyzer`** (the iPhone app uses
-   `https://ai-swing-analyzer.vercel.app`; if the name is taken, change `mobile/src/lib/config.ts` and `mobile/eas.json`).
+   `https://ai-swing-analyzer-skgu.vercel.app`; if the name is taken, change `mobile/src/lib/config.ts` and `mobile/eas.json`).
 2. **Root Directory: `webapp`**, framework Angular. Leave "Include files outside the root directory" on (the web app
    uses `packages/swing-core`). No environment variables are needed.
 3. Deploy, then open the address: create an account and analyse a swing.
 
 ## 6. Payments (at switch-over, section 8)
 
-- **Stripe** (website): Developers → Webhooks → add an endpoint `https://ai-swing-analyzer-api.vercel.app/api/stripe/webhook`
+- **Stripe** (website): Developers → Webhooks → add an endpoint `https://ai-swing-analyzer-api-mu.vercel.app/api/stripe/webhook`
   for `checkout.session.completed`; put its signing secret in Vercel as `STRIPE_WEBHOOK_SECRET`, and the existing
   `STRIPE_SECRET_KEY` and `STRIPE_PRICE_ID` (€1 for 10 credits).
 - **RevenueCat** (iPhone app): Integrations → Webhooks → change the URL to
-  `https://ai-swing-analyzer-api.vercel.app/api/revenuecat/webhook`; put the same Authorization value in Vercel as
+  `https://ai-swing-analyzer-api-mu.vercel.app/api/revenuecat/webhook`; put the same Authorization value in Vercel as
   `REVENUECAT_WEBHOOK_AUTH`.
 
 ## 7. The iPhone app: builds from your phone

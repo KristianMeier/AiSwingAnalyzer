@@ -4,7 +4,7 @@
  * Override for development with EXPO_PUBLIC_API_URL (e.g. a preview deployment).
  * The app needs a deployed backend: a phone cannot reach a server running on your computer.
  */
-export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "https://ai-swing-analyzer.vercel.app").replace(/\/+$/, "");
+export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "https://ai-swing-analyzer-skgu.vercel.app").replace(/\/+$/, "");
 
 /** The privacy policy, also linked in App Store Connect. */
 export const PRIVACY_URL = `${API_URL}/privacy`;

@@ -7,7 +7,7 @@
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://ai-swing-analyzer.vercel.app",
+        "EXPO_PUBLIC_API_URL": "https://ai-swing-analyzer-skgu.vercel.app",
         "EXPO_PUBLIC_REVENUECAT_IOS_KEY": "appl_gNdGOJioecxciknXOEzLwGaqaHw"
       }
     }
