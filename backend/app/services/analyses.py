@@ -12,7 +12,7 @@ from sqlalchemy import delete, exists, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.db.models import Analysis, Frame, Purchase, User
+from app.db.models import Analysis, Frame, User
 from app.swing_core.quota import QUOTA_MESSAGES, decide_kind
 
 # An analysis that has not finished after this long counts as abandoned (the app was closed, the upload stopped).
@@ -125,16 +125,6 @@ def get_owned_analysis(db: Session, user_id: uuid.UUID, analysis_id: uuid.UUID) 
     return db.scalar(select(Analysis).where(Analysis.id == analysis_id, Analysis.user_id == user_id))
 
 
-def keeps_all_analyses(db: Session, user_id: uuid.UUID) -> bool:
-    """Accounts that have bought credits or used them keep every analysis; others see only their latest.
-    """
-    bought = db.scalar(select(exists().where(Purchase.user_id == user_id)))
-    used_credits = db.scalar(select(exists().where(Analysis.user_id == user_id, Analysis.kind == "paid")))
-    return bool(bought or used_credits)
-
-
 def list_analyses(db: Session, user_id: uuid.UUID) -> list[Analysis]:
     query = select(Analysis).where(Analysis.user_id == user_id).order_by(Analysis.created_at.desc())
-    if not keeps_all_analyses(db, user_id):
-        query = query.limit(1)
     return list(db.scalars(query))

@@ -39,7 +39,7 @@ npx eas-cli@latest build -p ios --profile production --auto-submit
 | Upload | Signed links straight to Supabase Storage (`File.upload`) | `src/lib/analyse.ts` |
 | Analysis | `POST /api/analyses/:id/complete`; the backend measures again and asks Claude | backend |
 
-**Login:** `POST /api/mobile/login` (or `/register`) gives a 30-day token, stored in the iOS keychain
+**Login:** `POST /api/auth/login` (or `/register`) gives a 30-day token, stored in the iOS keychain
 (`expo-secure-store`) and sent as `Authorization: Bearer …`.
 
 **Buying credits:** Apple in-app purchase through RevenueCat (`src/lib/iap.ts`, `src/components/BuyCredits.tsx`);

@@ -49,6 +49,8 @@ Done: backend, webapp (new result design, guest mode), mobile (dark theme, new r
 
 Web Stripe purchase tested OK (10 credits). iOS build 4 (commit 7fbfed8, new backend and web addresses) was built and submitted to TestFlight on 15 Nov.
 
+Note: the backend still answers `/api/mobile/...` (aliases of `/api/auth/...`) because TestFlight build 4 uses them. Remove the aliases in `backend/app/api/auth.py` and `backend/tests/test_auth.py` once a newer build (which uses `/api/auth/...`) has replaced build 4.
+
 Next, in order:
 1. (done) EAS TestFlight workflow run.
 2. Test on the iPhone: guest, login, an analysis, sandbox purchase of 10 credits (check credits +10, which proves RevenueCat -> new backend).

@@ -10,7 +10,6 @@ from functools import lru_cache
 from pathlib import Path
 
 FOLDER = Path(__file__).parent.parent / "tour_pro"
-POSITIONS = ("address", "top", "impact", "finish")
 
 
 @lru_cache

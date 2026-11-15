@@ -6,7 +6,6 @@ AnalysisKind = Literal["free", "paid"]
 RequestedKind = Literal["free", "paid", "auto"]
 
 CREDITS_PER_PURCHASE = 10
-PREMIUM_PRICE = "€1"
 APPLE_CREDIT_PRODUCTS: dict[str, int] = {"credits_10": CREDITS_PER_PURCHASE}
 STARTING_CREDITS = 5
 GUEST_CREDITS = 1  # someone trying the app without an account gets one full analysis
@@ -20,8 +19,6 @@ QUOTA_MESSAGES = {
 MAX_FRAMES = 30
 MAX_FRAME_BYTES = 1_500_000
 MAX_FRAME_EDGE = 1280
-MAX_VIDEO_SECONDS = 3.0
-VIDEO_TOO_LONG_MESSAGE = "Videos can be at most 3 seconds long. Please choose a shorter clip."
 
 
 def decide_kind(requested: RequestedKind, has_used_free: bool, credits: int) -> dict:
