@@ -54,22 +54,34 @@ images exist, are real JPEGs and not too big, then runs the measurements again i
 sees are the server's own, not whatever a device sent.
 *`backend/app/services/complete.py` and `backend/app/swing_core/metrics.py` — tested to give exactly the same numbers as the TypeScript.*
 
-**11. Ask Claude.** The backend sends Claude pairs of images (tour pro and golfer, per position) and both sets of
-numbers. Claude writes a summary, the issues with drills, and a comment per position. Claude never calculates the
-numbers; the code does.
-*`backend/app/services/claude.py`, with the instructions in `backend/app/services/prompts.py`*
+**11. Ask Claude.** The backend cuts each photo to a box around the golfer, then sends Claude pairs of images (tour
+pro and golfer, per position), a few extra frames of the swing, the swing rhythm and the measurements as background.
+The audience is a beginner, so Claude is told to use everyday words and never to quote angles or percentages. It
+writes a headline and summary, what the golfer does well, **one biggest fix** (what is happening, why it matters,
+steps, how it should feel, a drill), smaller tips, a comment per position and a short practice plan. Paid analyses use
+Claude's higher effort level. Claude never calculates the numbers; the code does.
+*`backend/app/services/claude.py`, `complete.py`, `crop.py`, `tempo.py`, with the instructions in `prompts.py`*
 
 **12. Save.** Result, numbers and landmarks are saved in the database. If only the Claude step failed, the numbers are
 kept and the result page offers "Retry AI analysis" without another credit.
 
 ## Back on the device
 
-**13. Show the result.** "X of 6 checks in range", the table with the golfer's and the tour pro's numbers, the
-images side by side, and the issues.
+**13. Show the result.** A score ring and headline, the one biggest fix, what the golfer does well, the four
+positions next to the tour pro (the golfer's photo cut to the golfer, with body lines drawn on top), smaller tips and
+a practice plan. The measurement table is still there, folded away, for the curious.
 
 **14–15. Chat.** Questions to the AI coach go to the backend, which sends the analysis along as context, streams
 Claude's answer back word by word, and spends 1 credit per message.
 *`backend/app/services/chat.py`, `webapp/src/app/pages/analysis/chat.ts`*
+
+## Trying the app without an account
+
+"Try it now" creates a **guest**: a real user row with a made-up email (`guest-<id>@guest.invalid`) and one credit, so
+everything else works unchanged. Creating an account later (`POST /api/auth/upgrade`) gives the same user an email and
+password and tops the credits up, so the guest's analyses are kept. Guests are limited to 5 per IP per day, and guests
+older than 14 days are deleted with their images.
+*`backend/app/api/auth.py`, `backend/app/services/users.py`*
 
 ## Payments (separate flow)
 

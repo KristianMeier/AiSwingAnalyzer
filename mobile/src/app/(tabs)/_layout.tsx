@@ -2,7 +2,7 @@ import { Redirect, Tabs } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "~/lib/auth";
-import { colors } from "~/lib/config";
+import { colors, fonts } from "~/lib/config";
 
 export default function TabsLayout() {
   const { loading, user } = useAuth();
@@ -19,7 +19,12 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: colors.green,
-        headerTitleStyle: { color: colors.text },
+        tabBarInactiveTintColor: colors.muted,
+        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.border },
+        tabBarLabelStyle: { fontFamily: fonts.medium },
+        headerStyle: { backgroundColor: colors.bg },
+        headerTintColor: colors.text,
+        headerTitleStyle: { color: colors.text, fontFamily: fonts.bold },
         sceneStyle: { backgroundColor: colors.bg },
       }}
     >

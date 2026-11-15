@@ -6,9 +6,15 @@
     </a>
     @if (auth.user(); as user) {
       <a routerLink="/">Analyse</a>
-      <a routerLink="/analyses">My analyses</a>
-      <a routerLink="/account">Account</a>
+      @if (!user.isGuest) {
+        <a routerLink="/analyses">My analyses</a>
+        <a routerLink="/account">Account</a>
+      }
       <span class="spacer"></span>
+      @if (user.isGuest) {
+        <span class="guest-pill">Guest</span>
+        <a routerLink="/register" class="btn btn-primary">Create account</a>
+      }
       <span class="credits num" title="1 credit = 1 full analysis or 1 chat message">{{ user.credits }} credits</span>
       <button class="link-button" type="button" (click)="logOut()">Log out</button>
     } @else {

@@ -4,13 +4,6 @@
   }
 
   @if (view(); as v) {
-    <header class="head">
-      <p class="muted small">
-        {{ v.kind === 'paid' ? 'Full analysis' : 'Free analysis' }} · {{ v.handedness }}-handed · {{ v.createdAt | date: 'medium' }}
-      </p>
-      <h1>Your swing</h1>
-    </header>
-
     @if (v.status === 'failed') {
       <section class="card stack">
         <p class="notice notice-error">{{ v.error || 'The AI step failed.' }}</p>
@@ -19,21 +12,200 @@
       </section>
     }
 
-    <!-- The checks: the big number and the table -->
-    <div class="checks-grid">
-      <section class="card headline">
-        @if (v.checks; as c) {
-          <p class="big"><span>{{ c.inRange }}</span><span class="of"> / {{ c.measured }}</span></p>
-          <p>checks in range</p>
-          <p class="muted small">Score <span class="num">{{ v.score ?? '–' }}/100</span></p>
-        } @else {
-          <p class="muted">No measurements yet.</p>
-        }
-        <p class="muted small">{{ disclaimer }}</p>
+    @if (auth.user()?.isGuest && v.status === 'complete') {
+      <section class="guest-banner">
+        <div>
+          <strong>Want to keep this analysis?</strong>
+          <p class="small">Create a free account to save it and get 4 more credits.</p>
+        </div>
+        <a routerLink="/register" class="btn btn-primary">Create account</a>
       </section>
+    }
 
-      <section class="card table-card">
-        <h2>Checks</h2>
+    <!-- The verdict: score ring, headline, tempo -->
+    <section class="hero card">
+      <div class="ring" role="img" [attr.aria-label]="'Score ' + (v.score ?? 0) + ' out of 100'">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="52" class="ring-track" />
+          <circle cx="60" cy="60" r="52" class="ring-fill" [attr.stroke-dasharray]="ring" [attr.stroke-dashoffset]="ringOffset(v.score)" transform="rotate(-90 60 60)" />
+        </svg>
+        <div class="ring-text"><span class="ring-score num">{{ v.score ?? '–' }}</span><span class="small muted">posture score</span></div>
+      </div>
+      <div class="stack verdict">
+        <p class="eyebrow">{{ v.kind === 'paid' ? 'Full analysis' : 'Free analysis' }} · {{ v.createdAt | date: 'mediumDate' }}</p>
+        <h1>{{ v.result?.headline || 'Your swing' }}</h1>
+        @if (v.result?.summary; as summary) {
+          <p class="lead">{{ summary }}</p>
+        }
+        <div class="tiles">
+          @if (v.tempo; as t) {
+            <div class="tile">
+              <span class="num tile-value">{{ t.ratio }}:1</span>
+              <span class="small muted">Swing rhythm · tour pros ≈ {{ t.proRatio }}:1</span>
+            </div>
+          }
+          @if (v.checks; as c) {
+            <div class="tile">
+              <span class="num tile-value">{{ c.inRange }}/{{ c.measured }}</span>
+              <span class="small muted">Body checks in the good zone</span>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+
+    @if (v.result; as result) {
+      <!-- The one thing to work on -->
+      @if (result.priorityFix; as fix) {
+        <section class="card fix stack">
+          <p class="eyebrow flame">Your biggest fix</p>
+          <h2>{{ fix.title }}</h2>
+          <div class="two">
+            <div>
+              <h3>What is happening</h3>
+              <p>{{ fix.what_is_happening }}</p>
+            </div>
+            <div>
+              <h3>Why it matters</h3>
+              <p>{{ fix.why_it_matters }}</p>
+            </div>
+          </div>
+          @if (fix.steps.length) {
+            <div>
+              <h3>How to fix it</h3>
+              <ol class="steps">
+                @for (step of fix.steps; track step) {
+                  <li>{{ step }}</li>
+                }
+              </ol>
+            </div>
+          }
+          @if (fix.how_it_should_feel) {
+            <p class="feel"><strong>It should feel like:</strong> {{ fix.how_it_should_feel }}</p>
+          }
+          @if (fix.drill; as drill) {
+            <p class="drill"><span>Try this drill: <strong>{{ drill.name }}</strong></span> <a [href]="drill.youtube_url" target="_blank" rel="noopener">Watch on YouTube</a></p>
+          }
+        </section>
+      }
+
+      <!-- What is good -->
+      @if (result.strengths.length) {
+        <section class="stack">
+          <h2>What you do well</h2>
+          <div class="cards">
+            @for (s of result.strengths; track s.title) {
+              <article class="card good-card">
+                <p class="check" aria-hidden="true">✓</p>
+                <h3>{{ s.title }}</h3>
+                <p class="muted">{{ s.detail }}</p>
+              </article>
+            }
+          </div>
+        </section>
+      }
+    }
+
+    <!-- You next to the tour pro -->
+    @if (frame(); as f) {
+      <section class="stack">
+        <div class="row between">
+          <h2>{{ v.proName ? 'You vs the tour pro' : 'Your key positions' }}</h2>
+          @if (f.skeleton) {
+            <label class="toggle small muted">
+              <input type="checkbox" [checked]="showSkeleton()" (change)="showSkeleton.set(!showSkeleton())" /> Show body lines
+            </label>
+          }
+        </div>
+        <div class="seg" role="tablist">
+          @for (k of v.keyFrames; track k.idx; let i = $index) {
+            <button type="button" role="tab" [class.on]="i === positionIdx()" [attr.aria-selected]="i === positionIdx()" (click)="positionIdx.set(i)">{{ k.label }}</button>
+          }
+        </div>
+        <div class="card stack">
+          <div class="pair">
+            @if (f.proUrl) {
+              <figure>
+                <div class="photo"><img class="contain" [src]="f.proUrl" [alt]="'Tour pro, ' + f.label" /></div>
+                <figcaption class="small muted">Tour pro</figcaption>
+              </figure>
+            }
+            <figure>
+              <div class="photo">
+                <img class="crop" [style]="cropStyle(f)" [src]="f.url" [alt]="'You, ' + f.label" />
+                @if (showSkeleton() && bones().length) {
+                  <svg viewBox="0 0 300 400" aria-hidden="true">
+                    @for (b of bones(); track $index) {
+                      <line [attr.x1]="b.x1" [attr.y1]="b.y1" [attr.x2]="b.x2" [attr.y2]="b.y2" />
+                    }
+                    @for (j of joints(); track $index) {
+                      <circle [attr.cx]="j.x" [attr.cy]="j.y" r="4" />
+                    }
+                  </svg>
+                }
+              </div>
+              <figcaption class="small muted">You</figcaption>
+            </figure>
+          </div>
+          @if (f.comment) {
+            <p class="comment">{{ f.comment }}</p>
+          }
+        </div>
+      </section>
+    }
+
+    @if (v.result; as result) {
+      <!-- Smaller things -->
+      @if (result.tips.length) {
+        <section class="stack">
+          <h2>More to work on</h2>
+          @for (tip of result.tips; track tip.title) {
+            <article class="card stack">
+              <p class="row">
+                <span class="badge" [class]="severity(tip.severity).className">{{ severity(tip.severity).label }}</span>
+                <strong>{{ tip.title }}</strong>
+              </p>
+              <p class="muted">{{ tip.why }}</p>
+              @if (tip.how_to_fix) {
+                <p><strong>Try:</strong> {{ tip.how_to_fix }}</p>
+              }
+              @if (tip.drill; as drill) {
+                <p class="drill"><span>Drill: <strong>{{ drill.name }}</strong></span> <a [href]="drill.youtube_url" target="_blank" rel="noopener">Watch on YouTube</a></p>
+              }
+            </article>
+          }
+        </section>
+      }
+
+      <!-- A plan -->
+      @if (result.practicePlan.length) {
+        <section class="card stack">
+          <h2>Your next range session</h2>
+          <ol class="plan">
+            @for (step of result.practicePlan; track step.title; let i = $index) {
+              <li>
+                <span class="num plan-n">{{ i + 1 }}</span>
+                <div><strong>{{ step.title }}</strong><p class="muted">{{ step.instruction }}</p></div>
+              </li>
+            }
+          </ol>
+        </section>
+      }
+    }
+
+    <!-- The chat -->
+    @if (canChat()) {
+      <app-chat [analysisId]="v.id" [initialMessages]="v.messages" (creditsChanged)="onCreditsChanged()" />
+    } @else if (v.status === 'complete') {
+      <section class="card">
+        <p class="muted">Chat with the AI coach about this swing costs 1 credit per message. <a routerLink="/account">Get more credits</a>.</p>
+      </section>
+    }
+
+    <!-- The numbers, for the curious -->
+    @if (measured().length) {
+      <details class="card numbers">
+        <summary>The measurements behind the score</summary>
         <table>
           <thead>
             <tr>
@@ -42,7 +214,7 @@
               @if (v.proName) {
                 <th>Tour pro</th>
               }
-              <th>Reference</th>
+              <th>Good zone</th>
               <th></th>
             </tr>
           </thead>
@@ -60,66 +232,10 @@
             }
           </tbody>
         </table>
-        <p class="muted small">Filmed down the line. The tour pro is measured the same way. Percentages are of torso length.</p>
-      </section>
-    </div>
-
-    <!-- You next to the tour pro, position by position -->
-    @if (v.keyFrames.length) {
-      <section class="stack">
-        <h2>{{ v.proName ? 'You vs the tour pro' : 'Key frames' }}</h2>
-        @for (frame of v.keyFrames; track frame.idx) {
-          <article class="card stack">
-            <h3>{{ frame.label }}</h3>
-            <div class="pair">
-              @if (frame.proUrl) {
-                <figure>
-                  <figcaption class="muted small">Tour pro</figcaption>
-                  <img [src]="frame.proUrl" [alt]="'Tour pro, ' + frame.label" />
-                </figure>
-              }
-              <figure>
-                <figcaption class="muted small">You</figcaption>
-                <img [src]="frame.url" [alt]="'You, ' + frame.label" />
-              </figure>
-            </div>
-            @if (frame.comment) {
-              <p><strong>{{ frame.proUrl ? 'Differences between the tour pro and you' : 'Comment' }}:</strong> {{ frame.comment }}</p>
-            }
-          </article>
-        }
-      </section>
+        <p class="muted small">{{ disclaimer }} Filmed down the line; percentages are of torso length.</p>
+      </details>
     }
-
-    <!-- The AI's advice -->
-    @if (v.result; as result) {
-      <section class="card stack">
-        <h2>What the coach says</h2>
-        <p class="summary">{{ result.summary }}</p>
-        @for (issue of result.issues; track issue.title) {
-          <div class="issue stack">
-            <p class="row">
-              <span class="badge" [class]="severity(issue.severity).className">{{ severity(issue.severity).label }}</span>
-              <strong>{{ issue.title }}</strong>
-            </p>
-            <p class="muted">{{ issue.why }}</p>
-            @if (issue.drill) {
-              <p class="small"><strong>Drill:</strong> {{ issue.drill.name }} · <a [href]="issue.drill.youtube_url" target="_blank" rel="noopener">Find videos on YouTube</a></p>
-            }
-          </div>
-        }
-        <p class="muted small">This is guidance, not a replacement for a golf coach.</p>
-      </section>
-    }
-
-    <!-- The chat -->
-    @if (canChat()) {
-      <app-chat [analysisId]="v.id" [initialMessages]="v.messages" (creditsChanged)="onCreditsChanged()" />
-    } @else if (v.status === 'complete') {
-      <section class="card">
-        <p class="muted">Chat with the AI coach about this swing costs 1 credit per message. <a routerLink="/account">Get more credits</a>.</p>
-      </section>
-    }
+    <p class="muted small">This is guidance, not a replacement for a golf coach.</p>
   } @else if (!error()) {
     <p class="muted">Loading…</p>
   }

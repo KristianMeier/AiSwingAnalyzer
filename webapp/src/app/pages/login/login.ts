@@ -3,6 +3,7 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { STARTING_CREDITS } from '@ai-swing/swing-core';
 import { ApiService, errorMessage } from '../../core/api';
+import { AuthService } from '../../core/auth';
 
 @Component({
   selector: 'app-login-page',
@@ -11,6 +12,9 @@ import { ApiService, errorMessage } from '../../core/api';
     <div class="page">
       <form class="card stack box" (submit)="submit($event)">
         <h1>{{ isRegister() ? 'Create your account' : 'Log in' }}</h1>
+        @if (isRegister() && auth.user()?.isGuest) {
+          <p class="notice notice-ok">Create an account to keep the analyses you made as a guest.</p>
+        }
         @if (isRegister()) {
           <p class="muted small">You start with {{ startingCredits }} free credits: {{ startingCredits }} full swing analyses or chat messages.</p>
         }
@@ -66,6 +70,7 @@ import { ApiService, errorMessage } from '../../core/api';
 export class LoginPage {
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
 
   /** From the route's data: "login" or "register". */
   readonly mode = input<'login' | 'register'>('login');
@@ -85,7 +90,9 @@ export class LoginPage {
     this.busy.set(true);
     this.error.set(null);
     try {
-      if (this.isRegister()) await this.api.register(this.email(), this.password());
+      // A guest who creates an account keeps their analyses (same account, new email and password).
+      if (this.isRegister() && this.auth.user()?.isGuest) await this.api.upgrade(this.email(), this.password());
+      else if (this.isRegister()) await this.api.register(this.email(), this.password());
       else await this.api.login(this.email(), this.password());
       await this.router.navigate(['/']);
     } catch (err) {

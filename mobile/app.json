@@ -6,7 +6,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "ai.swinganalyzer.app",
@@ -53,7 +53,16 @@
           "photosPermission": "SwingAnalyzer reads the swing video you pick. The video stays on your phone; only still images are uploaded."
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#282828",
+          "image": "./assets/splash.png",
+          "imageWidth": 390,
+          "resizeMode": "cover"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
@@ -68,6 +77,7 @@
       "eas": {
         "projectId": "444b513e-a00a-4c38-8a2a-b0785163b0ea"
       }
-    }
+    },
+    "backgroundColor": "#08171c"
   }
 }

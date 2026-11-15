@@ -21,6 +21,7 @@ export class App implements OnInit {
   }
 
   protected logOut(): void {
+    if (this.auth.user()?.isGuest && !confirm('Log out? As a guest you cannot get back in, and your analysis will be lost. Create an account first to keep it.')) return;
     this.auth.signOut();
     void this.router.navigate(['/']);
   }

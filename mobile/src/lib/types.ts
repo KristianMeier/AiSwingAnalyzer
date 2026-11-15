@@ -6,6 +6,8 @@ export interface User {
   id: string;
   email: string;
   credits: number;
+  /** Someone trying the app without an account. */
+  isGuest: boolean;
 }
 
 export interface AuthResponse {
@@ -29,13 +31,50 @@ export interface KeyFrameView {
   comment: string | null;
   url: string;
   proUrl: string | null;
+  /** The box around the golfer, as fractions of the image (0..1). */
+  crop: { x: number; y: number; w: number; h: number };
+  /** The 33 body points as [x, y, visibility], across the crop box (0..1). */
+  skeleton: number[][] | null;
 }
 
-export interface Issue {
+export interface Drill {
+  name: string;
+  youtube_query: string;
+  youtube_url: string;
+}
+
+export interface Strength {
+  title: string;
+  detail: string;
+}
+
+export interface PriorityFix {
+  title: string;
+  what_is_happening: string;
+  why_it_matters: string;
+  steps: string[];
+  how_it_should_feel: string;
+  drill: Drill | null;
+}
+
+export interface Tip {
   title: string;
   severity: number;
   why: string;
-  drill: { name: string; youtube_query: string; youtube_url: string } | null;
+  how_to_fix: string;
+  drill: Drill | null;
+}
+
+export interface PracticeStep {
+  title: string;
+  instruction: string;
+}
+
+export interface Tempo {
+  ratio: number;
+  backswingS: number;
+  downswingS: number;
+  proRatio: number;
 }
 
 export interface ChatMessage {
@@ -57,7 +96,15 @@ export interface AnalysisView {
   metrics: SwingMetrics | null;
   model: string | null;
   createdAt: string;
-  result: { summary: string; issues: Issue[] } | null;
+  tempo: Tempo | null;
+  result: {
+    headline: string | null;
+    summary: string;
+    strengths: Strength[];
+    priorityFix: PriorityFix | null;
+    tips: Tip[];
+    practicePlan: PracticeStep[];
+  } | null;
   keyFrames: KeyFrameView[];
   proName: string | null;
   proValues: Record<string, number | null>;

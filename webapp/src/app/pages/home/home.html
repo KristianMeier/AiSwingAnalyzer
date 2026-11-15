@@ -12,10 +12,14 @@
           shows you, position by position, where you differ from a tour pro and what to practise.
         </p>
         <div class="row actions">
-          <a routerLink="/register" class="btn btn-primary big">Create free account</a>
+          <button type="button" class="btn btn-primary big" [disabled]="busy()" (click)="tryAsGuest()">{{ busy() ? 'One moment…' : 'Try it now, no account' }}</button>
+          <a routerLink="/register" class="btn btn-secondary big">Create free account</a>
           <a routerLink="/login" class="btn btn-secondary big">Log in</a>
         </div>
-        <p class="muted small">{{ startingCredits }} free credits when you sign up. Then {{ price }} for {{ perPurchase }} more.</p>
+        @if (error(); as message) {
+          <p class="notice notice-error" role="alert">{{ message }}</p>
+        }
+        <p class="muted small">Your first analysis is free. {{ startingCredits }} free credits when you sign up. Then {{ price }} for {{ perPurchase }} more.</p>
       </div>
       <app-swing-arc />
     </section>

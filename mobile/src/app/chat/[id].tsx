@@ -97,7 +97,7 @@ export default function Chat() {
         }
         renderItem={({ item }) => (
           <View style={[styles.bubble, item.role === "user" ? styles.user : styles.assistant]}>
-            <Text style={[text.body, item.role === "user" && { color: "#fff" }]}>
+            <Text style={[text.body, item.role === "user" && { color: colors.onGreen }]}>
               {item.role === "assistant" ? (item.content ? withLinks(item.content) : "Thinking…") : item.content}
             </Text>
           </View>
@@ -137,8 +137,8 @@ export default function Chat() {
 const styles = StyleSheet.create({
   bubble: { maxWidth: "85%", borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10 },
   user: { alignSelf: "flex-end", backgroundColor: colors.green },
-  assistant: { alignSelf: "flex-start", backgroundColor: "#ecebe7" },
-  composer: { padding: 12, gap: 8, borderTopWidth: 1, borderColor: colors.border, backgroundColor: "#fff" },
+  assistant: { alignSelf: "flex-start", backgroundColor: colors.raised },
+  composer: { padding: 12, gap: 8, borderTopWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
   input: {
     flex: 1,
     minHeight: 48,

@@ -17,6 +17,8 @@ export const PREMIUM_PRICE = "€1";
 export const APPLE_CREDIT_PRODUCTS: Record<string, number> = { credits_10: CREDITS_PER_PURCHASE };
 /** Credits every new account starts with. */
 export const STARTING_CREDITS = 5;
+/** Credits a guest (someone trying the app without an account) gets; creating an account tops it up to STARTING_CREDITS. */
+export const GUEST_CREDITS = 1;
 
 export const QUOTA_MESSAGES = {
   FREE_USED: "You have already used your free analysis. Buy Premium to analyse more swings.",

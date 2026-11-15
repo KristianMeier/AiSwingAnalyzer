@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { Alert, ScrollView, StyleSheet, Text } from "react-native";
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useAuth } from "~/lib/auth";
 import { api } from "~/lib/api";
@@ -47,9 +47,16 @@ export default function Account() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
+      {user?.isGuest && (
+        <Card style={{ borderColor: colors.green }}>
+          <Text style={text.h2}>You are trying the app as a guest</Text>
+          <Text style={text.body}>Create a free account to keep your analyses and get 4 more credits.</Text>
+          <Button title="Create account" onPress={() => router.push("/login")} />
+        </Card>
+      )}
       <Card>
         <Text style={text.small}>Signed in as</Text>
-        <Text style={[text.body, { fontWeight: "600" }]}>{user?.email}</Text>
+        <Text style={[text.body, { fontWeight: "600" }]}>{user?.isGuest ? "Guest" : user?.email}</Text>
         <Text style={[text.small, { marginTop: 8 }]}>Credits</Text>
         <Text style={styles.credits}>{user?.credits ?? 0}</Text>
         <Muted>1 credit = 1 full analysis or 1 chat message.</Muted>
@@ -60,7 +67,7 @@ export default function Account() {
         <Button title="Privacy policy" variant="secondary" onPress={() => WebBrowser.openBrowserAsync(PRIVACY_URL)} />
         <Button title="Log out" variant="secondary" onPress={logout} />
       </Card>
-      <Card style={{ borderColor: "#f3c6c6" }}>
+      <Card style={{ borderColor: colors.red }}>
         <Text style={text.h2}>Delete account</Text>
         <Text style={text.body}>Permanently deletes your account, all analyses, chat messages and uploaded images.</Text>
         {error && <ErrorBox message={error} />}

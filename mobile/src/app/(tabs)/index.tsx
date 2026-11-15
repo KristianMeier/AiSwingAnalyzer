@@ -110,7 +110,7 @@ export default function Analyse() {
               disabled={busy}
               style={[styles.segmentItem, handedness === h && styles.segmentActive]}
             >
-              <Text style={[styles.segmentText, handedness === h && { color: "#fff" }]}>{h === "right" ? "Right-handed" : "Left-handed"}</Text>
+              <Text style={[styles.segmentText, handedness === h && { color: colors.onGreen }]}>{h === "right" ? "Right-handed" : "Left-handed"}</Text>
             </Pressable>
           ))}
         </View>
@@ -148,9 +148,9 @@ export default function Analyse() {
 const styles = StyleSheet.create({
   container: { padding: 16, gap: 16 },
   segment: { flexDirection: "row", borderRadius: 10, borderWidth: 1, borderColor: colors.border, overflow: "hidden" },
-  segmentItem: { flex: 1, paddingVertical: 10, alignItems: "center", backgroundColor: "#fff" },
+  segmentItem: { flex: 1, paddingVertical: 10, alignItems: "center", backgroundColor: colors.card },
   segmentActive: { backgroundColor: colors.green },
   segmentText: { fontWeight: "600", color: colors.text },
-  progress: { alignItems: "center", gap: 4, paddingVertical: 24, borderRadius: 12, backgroundColor: colors.greenLight },
-  premium: { gap: 10, backgroundColor: colors.sand, borderRadius: 12, padding: 12 },
+  progress: { alignItems: "center", gap: 4, paddingVertical: 24, borderRadius: 12, backgroundColor: colors.raised },
+  premium: { gap: 10, backgroundColor: colors.flameDim, borderRadius: 12, padding: 12 },
 });

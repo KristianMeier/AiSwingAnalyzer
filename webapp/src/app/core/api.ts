@@ -40,6 +40,20 @@ export class ApiService {
     return res.user;
   }
 
+  /** Try the app without an account: a guest with one free analysis. */
+  async guest(): Promise<User> {
+    const res = await firstValueFrom(this.http.post<LoginResponse>('/api/auth/guest', {}));
+    this.auth.signIn(res.token, res.user);
+    return res.user;
+  }
+
+  /** A guest creates an account and keeps their analyses. */
+  async upgrade(email: string, password: string): Promise<User> {
+    const res = await firstValueFrom(this.http.post<LoginResponse>('/api/auth/upgrade', { email, password }));
+    this.auth.signIn(res.token, res.user);
+    return res.user;
+  }
+
   /** Re-reads the account (credits change after analyses, chat messages and purchases). */
   async refreshUser(): Promise<User | null> {
     if (!this.auth.token()) {

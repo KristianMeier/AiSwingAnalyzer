@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Redirect } from "expo-router";
+import { Image } from "expo-image";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "~/lib/auth";
 import * as WebBrowser from "expo-web-browser";
@@ -9,20 +10,22 @@ import { Button, Card, ErrorBox, text } from "~/components/ui";
 import { STARTING_CREDITS } from "@ai-swing/swing-core";
 
 export default function Login() {
-  const { user, login, register } = useAuth();
-  const [mode, setMode] = useState<"login" | "register">("login");
+  const { user, login, register, guest, upgrade } = useAuth();
+  const [mode0] = useState<"login" | "register">(() => (user?.isGuest ? "register" : "login"));
+  const [mode, setMode] = useState<"login" | "register">(mode0);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (user) return <Redirect href="/" />;
+  if (user && !user.isGuest) return <Redirect href="/" />;
 
   async function submit() {
     setBusy(true);
     setError(null);
     try {
       if (mode === "login") await login(email.trim(), password);
+      else if (user?.isGuest) await upgrade(email.trim(), password);
       else await register(email.trim(), password);
     } catch (err) {
       setError((err as Error).message);
@@ -36,9 +39,9 @@ export default function Login() {
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
           <View style={styles.brand}>
-            <Text style={styles.logo}>⛳</Text>
+            <Image source={require("../../assets/icon.png")} style={styles.logoImage} />
             <Text style={text.h1}>
-              SwingAnalyzer<Text style={{ color: colors.green }}>.ai</Text>
+              AI Swing <Text style={{ color: colors.green }}>Analyzer</Text>
             </Text>
             <Text style={[text.body, { color: colors.muted, textAlign: "center" }]}>
               Film your swing down the line and compare it with a tour pro, position by position.
@@ -50,6 +53,7 @@ export default function Login() {
             <TextInput
               style={styles.input}
               placeholder="Email"
+              placeholderTextColor={colors.muted}
               autoCapitalize="none"
               autoComplete="email"
               keyboardType="email-address"
@@ -60,6 +64,7 @@ export default function Login() {
             <TextInput
               style={styles.input}
               placeholder="Password (at least 8 characters)"
+              placeholderTextColor={colors.muted}
               secureTextEntry
               autoComplete={mode === "login" ? "current-password" : "new-password"}
               textContentType={mode === "login" ? "password" : "newPassword"}
@@ -70,6 +75,24 @@ export default function Login() {
             {error && <ErrorBox message={error} />}
             <Button title={mode === "login" ? "Log in" : "Create account"} onPress={submit} busy={busy} disabled={!email || password.length < 8} />
           </Card>
+          {!user && (
+            <Button
+              title="Try it now, no account"
+              variant="secondary"
+              onPress={async () => {
+                setBusy(true);
+                setError(null);
+                try {
+                  await guest();
+                } catch (err) {
+                  setError((err as Error).message);
+                } finally {
+                  setBusy(false);
+                }
+              }}
+              busy={busy}
+            />
+          )}
           <Pressable onPress={() => setMode(mode === "login" ? "register" : "login")} style={{ padding: 12 }}>
             <Text style={{ textAlign: "center", color: colors.green, fontWeight: "600" }}>
               {mode === "login" ? "No account? Create one" : "Already have an account? Log in"}
@@ -87,7 +110,7 @@ export default function Login() {
 const styles = StyleSheet.create({
   container: { padding: 20, gap: 16, flexGrow: 1, justifyContent: "center" },
   brand: { alignItems: "center", gap: 8, marginBottom: 8 },
-  logo: { fontSize: 40 },
+  logoImage: { width: 72, height: 72, borderRadius: 18 },
   input: {
     borderWidth: 1,
     borderColor: colors.border,
@@ -95,6 +118,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 12,
     fontSize: 16,
-    backgroundColor: "#fff",
+    backgroundColor: colors.bg,
+    color: colors.text,
   },
 });

@@ -12,6 +12,10 @@ interface AuthState {
   user: User | null;
   login(email: string, password: string): Promise<void>;
   register(email: string, password: string): Promise<void>;
+  /** Try the app without an account: one free analysis. */
+  guest(): Promise<void>;
+  /** A guest creates an account and keeps their analyses. */
+  upgrade(email: string, password: string): Promise<void>;
   logout(): Promise<void>;
   /** Re-reads the account (credits change after an analysis, chat or a purchase). */
   refreshUser(): Promise<void>;
@@ -67,6 +71,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       login: async (email, password) => signIn(await api<AuthResponse>("/api/mobile/login", { body: { email, password } })),
       register: async (email, password) => signIn(await api<AuthResponse>("/api/mobile/register", { body: { email, password } })),
+      guest: async () => signIn(await api<AuthResponse>("/api/mobile/guest", { body: {} })),
+      upgrade: async (email, password) => signIn(await api<AuthResponse>("/api/mobile/upgrade", { body: { email, password } })),
       logout: clear,
       refreshUser,
     }),
