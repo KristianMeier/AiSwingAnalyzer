@@ -9,6 +9,7 @@ CREDITS_PER_PURCHASE = 10
 PREMIUM_PRICE = "€1"
 APPLE_CREDIT_PRODUCTS: dict[str, int] = {"credits_10": CREDITS_PER_PURCHASE}
 STARTING_CREDITS = 5
+GUEST_CREDITS = 1  # someone trying the app without an account gets one full analysis
 
 QUOTA_MESSAGES = {
     "FREE_USED": "You have already used your free analysis. Buy Premium to analyse more swings.",

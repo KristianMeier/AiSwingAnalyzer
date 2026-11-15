@@ -16,6 +16,7 @@ from datetime import datetime
 
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     CheckConstraint,
     DateTime,
     Float,
@@ -53,6 +54,9 @@ class User(Base):
     email: Mapped[str] = mapped_column(Text, nullable=False)
     password_hash: Mapped[str] = mapped_column(Text, nullable=False)
     credits: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+    # A guest is someone trying the app without an account: a real row with a made-up email, one credit, and no
+    # password they know. "Create account" turns the guest into a normal account and keeps their analyses.
+    is_guest: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
     created_at: Mapped[datetime] = _created_at()
 
     __table_args__ = (

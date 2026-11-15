@@ -75,12 +75,24 @@ def test_a_full_analysis(client, storage, claude):
     # Claude got the tour pro and the golfer for each position, and the stronger model.
     call = claude.calls[0]
     assert call["model"] == "claude-sonnet-5-5"
+    assert call["effort"] == "high"  # a full analysis looks deeper
+    assert any("halfway" in label for label in call["images"])  # extra images from between the key positions
+    assert "do NOT quote" in call["user_text"]  # the numbers are background only
     assert call["images"][:2] == ["address, tour pro", "address, you"]
 
     view = client.get(f"/api/analyses/{body['id']}", headers=headers).json()
     assert view["status"] == "complete"
     assert view["checks"] == SWING["expected"]["score"]["checks"]  # the server's own measurement
-    assert view["result"]["issues"][0]["drill"]["youtube_url"].startswith("https://www.youtube.com/results?search_query=")
+    result = view["result"]
+    assert result["headline"] == "A solid base with room to grow"
+    assert result["priorityFix"]["steps"][0].startswith("Feel your seat")
+    assert result["priorityFix"]["drill"]["youtube_url"].startswith("https://www.youtube.com/results?search_query=")
+    assert result["tips"][0]["title"] == "Fuller turn"
+    assert result["practicePlan"][0]["title"] == "Slow swings"
+    # The old shape is still there for the app already in TestFlight: the priority fix first, then the tips.
+    assert [i["title"] for i in result["issues"]] == ["Stay down through the shot", "Fuller turn"]
+    top = next(f for f in view["keyFrames"] if f["name"] == "top")
+    assert 0 < top["crop"]["w"] <= 1 and len(top["skeleton"]) == 33
     assert {f["name"] for f in view["keyFrames"]} == {"address", "top", "impact", "finish"}
     assert view["keyFrames"][0]["proUrl"].startswith("/tour-pro/")
 

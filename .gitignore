@@ -20,3 +20,6 @@ mobile/android/
 
 .DS_Store
 *.log
+
+# competitor screenshots saved for private design study only (copyright): do not commit or reuse in our app or store listing
+design-reference/

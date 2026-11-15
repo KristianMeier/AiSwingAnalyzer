@@ -10,6 +10,7 @@ dependencies = [
   "boto3>=1.35",
   "email-validator>=2.2",
   "fastapi>=0.115",
+  "pillow>=11",
   "psycopg[binary]>=3.2",
   "pydantic-settings>=2.6",
   "pyjwt>=2.10",

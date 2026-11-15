@@ -2,7 +2,8 @@
 
 1. check the uploaded images (all there, not too big, real JPEGs),
 2. measure the swing again from the body points (our own numbers, not the app's),
-3. ask Claude (the free analysis: the top of the swing only; a full one: all four positions, each next to the pro),
+3. ask Claude (the free analysis: the top of the swing only; a full one: the four positions, each next to the pro,
+   plus three extra images from between them; all cut close around the golfer, so Claude sees more detail),
 4. save the result.
 
 If the clip cannot be used, the analysis is removed and its credit given back. If only Claude fails, the
@@ -19,6 +20,8 @@ from app.config import get_settings
 from app.db.models import Analysis, Frame
 from app.services import tour_pro
 from app.services.claude import ClaudeError, Image, get_claude
+from app.services.crop import crop_box, crop_jpeg
+from app.services.tempo import tempo as measure_tempo
 from app.services.credits import refund_credit
 from app.services.log import error_detail, log_event
 from app.services.prompts import analysis_system_prompt, analysis_user_text
@@ -146,20 +149,29 @@ def complete_analysis(db: Session, user_id: uuid.UUID, analysis_id: uuid.UUID, p
     settings = get_settings()
     model = settings.analysis_model_free if analysis.kind == "free" else settings.analysis_model_paid
     pro = tour_pro.reference()
+
+    # A full analysis also gets three images from between the key positions, so Claude can follow the movement.
+    extras = _extra_frames(frames, keys) if analysis.kind == "paid" else []
+    tempo = measure_tempo({name: by_idx[keys[name]].time_ms for name in ("address", "top", "impact")})
     try:
         t = time.monotonic()
         images: list[Image] = []
         for name, idx in picks:
             if pro:
                 images.append(Image(f"{name}, tour pro", tour_pro.frame_jpeg(name)))
-            images.append(Image(f"{name}, you", storage.read(by_idx[idx].storage_key)))
+            images.append(Image(f"{name}, you", _golfer_jpeg(storage, by_idx[idx])))
+        for label, idx in extras:
+            images.append(Image(f"{label}, you", _golfer_jpeg(storage, by_idx[idx])))
         timings["readImagesMs"] = int((time.monotonic() - t) * 1000)
         t = time.monotonic()
         result = get_claude().analyse(
             model=model,
             system=analysis_system_prompt(analysis.kind, with_pro=pro is not None),
-            user_text=analysis_user_text(metrics, score, [n for n, _ in picks], pro["metrics"] if pro else None),
+            user_text=analysis_user_text(
+                metrics, score, [n for n, _ in picks], [label for label, _ in extras], pro["metrics"] if pro else None, tempo
+            ),
             images=images,
+            effort="medium" if analysis.kind == "free" else "high",
         )
         timings["claudeMs"] = int((time.monotonic() - t) * 1000)
     except Exception as err:  # noqa: BLE001 - keep the measurements, let the user retry
@@ -183,3 +195,32 @@ def complete_analysis(db: Session, user_id: uuid.UUID, analysis_id: uuid.UUID, p
     db.commit()
     log("info", "analysis.completed", None, model=model, score=score["score"])
 
+
+
+def _golfer_jpeg(storage, frame: Frame) -> bytes:
+    """The stored image, cut close around the golfer (if the body points are known)."""
+    jpeg = storage.read(frame.storage_key)
+    if not frame.landmarks:
+        return jpeg
+    try:
+        return crop_jpeg(jpeg, crop_box(frame.landmarks, frame.width, frame.height))
+    except Exception:  # noqa: BLE001 - a picture that cannot be cut is sent whole, rather than failing the analysis
+        return jpeg
+
+
+def _extra_frames(frames: list[Frame], keys: dict) -> list[tuple[str, int]]:
+    """Three frames between the key positions: halfway back, halfway down and in the follow-through.
+    Each is the frame closest in time to the middle between two key positions (never one already used)."""
+    timed = {f.idx: f.time_ms for f in frames}
+    if any(timed.get(keys[k]) is None for k in ("address", "top", "impact", "finish")):
+        return []
+    used = {keys[k] for k in ("address", "top", "impact", "finish")}
+    extras: list[tuple[str, int]] = []
+    for label, a, b in (("halfway back", "address", "top"), ("halfway down", "top", "impact"), ("follow-through", "impact", "finish")):
+        middle = (timed[keys[a]] + timed[keys[b]]) / 2
+        candidates = [f for f in frames if f.idx not in used and f.time_ms is not None and timed[keys[a]] < f.time_ms < timed[keys[b]]]
+        if candidates:
+            best = min(candidates, key=lambda f: abs(f.time_ms - middle))
+            used.add(best.idx)
+            extras.append((label, best.idx))
+    return extras

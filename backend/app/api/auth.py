@@ -7,12 +7,21 @@ answer there too, so the app can switch to this backend without changes.
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, EmailStr, Field
 
-from app.api.deps import DB, client_ip
+from app.api.deps import DB, CurrentUser, client_ip
 from app.api.errors import api_error
 from app.db.models import User
 from app.services.rate_limit import RULES, allow
 from app.services.tokens import TOKEN_DAYS, create_token
-from app.services.users import EmailTakenError, login_user, register_user
+from app.services.storage import get_storage
+from app.services.users import (
+    EmailTakenError,
+    create_guest,
+    delete_users,
+    login_user,
+    old_guest_ids,
+    register_user,
+    upgrade_guest,
+)
 
 router = APIRouter()
 
@@ -26,6 +35,7 @@ class UserOut(BaseModel):
     id: str
     email: str
     credits: int
+    isGuest: bool = False
 
 
 class LoginResponse(BaseModel):
@@ -35,7 +45,7 @@ class LoginResponse(BaseModel):
 
 
 def user_out(user: User) -> UserOut:
-    return UserOut(id=str(user.id), email=user.email, credits=user.credits)
+    return UserOut(id=str(user.id), email=user.email, credits=user.credits, isGuest=user.is_guest)
 
 
 def _logged_in(user: User) -> LoginResponse:
@@ -63,3 +73,33 @@ def login(body: Credentials, db: DB, ip: str = Depends(client_ip)) -> LoginRespo
     if user is None:
         raise api_error(401, "Wrong email or password.")
     return _logged_in(user)
+
+
+@router.post("/api/auth/guest", status_code=201)
+@router.post("/api/mobile/guest", status_code=201, include_in_schema=False)
+def guest(db: DB, ip: str = Depends(client_ip)) -> LoginResponse:
+    """Try the app without an account. Limited per IP address; old guests are cleaned up here, so no extra job is needed."""
+    if not allow(db, f"guest:{ip}", RULES["guest"]):
+        raise api_error(429, "Too many guest sessions from this network today. Please create an account instead.")
+    stale = old_guest_ids(db)
+    for user_id in stale:
+        get_storage().delete_prefix(f"{user_id}/")
+    delete_users(db, stale)
+    return _logged_in(create_guest(db))
+
+
+class Upgrade(Credentials):
+    """Same fields as sign-up: the email and password the guest chooses."""
+
+
+@router.post("/api/auth/upgrade")
+@router.post("/api/mobile/upgrade", status_code=200, include_in_schema=False)
+def upgrade(body: Upgrade, user: CurrentUser, db: DB) -> LoginResponse:
+    """A guest creates an account and keeps their analyses."""
+    if not user.is_guest:
+        raise api_error(409, "You already have an account.")
+    try:
+        upgraded = upgrade_guest(db, user, body.email, body.password)
+    except EmailTakenError:
+        raise api_error(409, "An account with this email already exists.") from None
+    return _logged_in(upgraded)

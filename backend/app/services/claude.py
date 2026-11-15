@@ -32,7 +32,7 @@ class Image:
 
 
 class Claude(Protocol):
-    def analyse(self, model: str, system: str, user_text: str, images: list[Image]) -> dict: ...
+    def analyse(self, model: str, system: str, user_text: str, images: list[Image], effort: str = "medium") -> dict: ...
     def chat(self, model: str, system: str, messages: list[dict]) -> Iterator[str]: ...
 
 
@@ -67,7 +67,7 @@ class AnthropicClaude:
             raise ClaudeError("ANTHROPIC_API_KEY is not set on the server.")
         self.client = anthropic.Anthropic(api_key=key, timeout=120, max_retries=2)
 
-    def analyse(self, model: str, system: str, user_text: str, images: list[Image]) -> dict:
+    def analyse(self, model: str, system: str, user_text: str, images: list[Image], effort: str = "medium") -> dict:
         content: list[dict] = []
         for img in images:
             content.append({"type": "text", "text": f"Frame: {img.label}"})
@@ -85,7 +85,7 @@ class AnthropicClaude:
                 system=system,
                 messages=[{"role": "user", "content": content}],
                 output_format=AnalysisOutput,
-                output_config={"effort": "medium"},
+                output_config={"effort": effort},  # "high" for a full analysis: a deeper look
                 **_fallback_options(model),
             )
         except Exception as err:  # noqa: BLE001 - every failure becomes a readable ClaudeError

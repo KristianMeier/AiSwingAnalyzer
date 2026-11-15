@@ -21,6 +21,7 @@ class Rule:
 
 RULES = {
     "auth": Rule(limit=20, window=timedelta(minutes=15)),  # login and sign-up, per IP address
+    "guest": Rule(limit=5, window=timedelta(hours=24)),  # new guests, per IP address
     "upload": Rule(limit=10, window=timedelta(hours=1)),  # new analyses, per user
     "analysis": Rule(limit=10, window=timedelta(hours=1)),  # Claude analyses, per user
     "chat": Rule(limit=60, window=timedelta(hours=1)),  # chat messages, per user

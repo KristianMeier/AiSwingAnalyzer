@@ -3,7 +3,7 @@
   "regions": ["lhr1"],
   "functions": {
     "app/main.py": {
-      "maxDuration": 60
+      "maxDuration": 120
     }
   }
 }
